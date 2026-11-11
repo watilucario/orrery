@@ -1,0 +1,724 @@
+
+<div id="scene">
+<div class="wrap">
+
+<section id="onb" hidden>
+  <div class="top"><p class="eyebrow" id="onb-step"></p><button class="link" id="b-onb-skip" type="button">Passer</button></div>
+  <div class="onb-dots" id="onb-dots" aria-hidden="true"></div>
+  <h1 class="h-mid" id="onb-title"></h1>
+  <div id="onb-body"></div>
+  <div class="onb-nav">
+    <button class="link" id="b-onb-prev" type="button">← Précédent</button>
+    <button class="sbtn" id="b-onb-next" type="button">Suivant</button>
+  </div>
+</section>
+<section id="creer" hidden></section>
+<section id="carte" hidden>
+  <p class="src carte-fil" id="carte-fil" aria-live="polite"></p>
+  <div class="carte-cadre">
+    <canvas id="carte-cv" tabindex="0" role="application" aria-label="Carte des univers, de leurs systèmes et de leurs planètes. Écarte deux doigts pour entrer d'un niveau, rapproche-les pour remonter, touche un élément pour y aller ; la liste dessous donne les mêmes destinations."></canvas>
+    <div class="carte-zoom">
+      <button class="carte-b" id="carte-plus" type="button" aria-label="Zoomer">+</button>
+      <button class="carte-b" id="carte-moins" type="button" aria-label="Dézoomer">−</button>
+      <button class="carte-b" id="carte-tout" type="button" aria-label="Voir tous les univers">⤢</button>
+    </div>
+  </div>
+  <div class="carte-act" id="carte-act"></div>
+  <div class="chips carte-liste" id="carte-liste"></div>
+</section>
+<section id="agenda" lang="fr" hidden>
+  <div class="tete-ligne"><h1 class="h-mid">Agenda</h1><button class="nav-ico" id="b-ag-regl" type="button" aria-label="Réglages de l'agenda" aria-expanded="false" aria-controls="ag-regl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button></div>
+  <div class="seg" id="ag-vues">
+    <button class="seg-b" id="ag-vue-sem" type="button" aria-pressed="true">Semaine</button>
+    <button class="seg-b" id="ag-vue-ex" type="button" aria-pressed="false">Examens</button>
+  </div>
+  <div class="pcard ag-regl" id="ag-regl" hidden>
+    <div class="prow"><p class="plab">Agendas reliés</p><div id="ag-lien"></div></div>
+    <div class="prow"><p class="plab">Couleurs</p><div id="ag-couleurs"></div></div>
+  </div>
+  <div id="ag-semaine">
+    <div class="sem-nav">
+      <div class="sem-titres"><p class="sem-t" id="sem-titre">Semaine</p><p class="src" id="sem-sous"></p></div>
+      <div class="sem-fl">
+        <button class="sem-fb" id="b-sem-prev" type="button" aria-label="Semaine précédente">‹</button>
+        <button class="sem-fb" id="b-sem-next" type="button" aria-label="Semaine suivante">›</button>
+      </div>
+    </div>
+    <button class="link sem-auj" id="b-sem-auj" type="button" hidden>Revenir à la semaine en cours</button>
+    <div id="sem-etat"></div>
+    <div class="sem-zone" id="sem-zone"><div class="sem-piste" id="sem-piste"><div class="sem-grille" id="sem-grille"></div></div></div>
+    <div class="sem-legende" id="sem-legende"></div>
+    <div class="pcard sem-detail" id="sem-detail" hidden></div>
+    <p class="src sem-pied" id="sem-pied"></p>
+  </div>
+  <div id="ag-examens" hidden>
+    <div id="ag-exams"></div>
+    <button class="btn" id="b-exam-add" type="button"><span class="t">Ajouter un examen</span><span class="s">CC, partiel ou autre, avec ton objectif de note</span></button>
+    <div id="ag-exam-form" class="pcard xform" hidden></div>
+  </div>
+</section>
+<section id="evol" hidden>
+  <div class="tete-ligne"><h1 class="h-mid">Progrès</h1><label class="ev-mat" id="ev-mat-l" hidden><span class="sr">Matière</span><select class="field" id="ev-mat"></select></label></div>
+  <div id="evol-body"></div>
+  <div class="group ev-carnet" id="ev-carnet"></div>
+  <div id="progress"></div>
+</section>
+<section id="prof" hidden>
+  <h1 class="h-mid">Profil</h1>
+  <div class="pcard prof-carte" id="prof-carte">
+    <span class="prof-av" id="prof-av" aria-hidden="true"></span>
+    <div class="prof-id"><p class="prof-nom" id="prof-nom"></p><p class="src" id="prof-prog"></p></div>
+    <button class="link" id="b-prof-modif" type="button">Modifier</button>
+  </div>
+  <form class="pcard prof-edit" id="prof-name-f" autocomplete="off" hidden>
+    <label class="plab" for="prof-prenom">Prénom</label>
+    <input class="field" id="prof-prenom" type="text" maxlength="40" autocomplete="given-name" placeholder="Facultatif">
+    <div class="ag-btns"><button class="sbtn" type="submit">Enregistrer</button><button class="link" id="b-prof-annuler" type="button">Annuler</button></div>
+  </form>
+  <p class="v-ok prof-ok" id="prof-ok" role="status" hidden>✓ Prénom enregistré</p>
+  <h2>Réglages de l'app</h2>
+  <div class="pcard">
+    <div class="prow"><p class="plab">Apparence</p><div class="chips" id="regl-theme"></div><p class="src">Automatique suit le réglage de ton téléphone ou de ton ordinateur.</p></div>
+    <div class="prow"><p class="plab">Questions déjà sues</p><div class="chips" id="regl-rappel"></div><p class="src">Dans la séance du jour, une question réussie en étant sûr revient sans les choix : tu réponds de mémoire, puis tu compares à la réponse attendue. Retrouver une réponse ancre mieux que la reconnaître parmi quatre.</p></div>
+    <div class="prow"><p class="plab">Choix des QCM</p><div class="chips" id="regl-choix"></div><p class="src">Cachés d'abord : la question s'affiche seule, tu cherches la réponse de tête, puis « Voir les choix ». Comme à l'examen, sans te laisser guider par les propositions. Tu peux aussi l'activer pour une seule série, en haut du quiz.</p></div>
+    <div class="prow" id="regl-donnees"></div>
+    <div class="prow" id="regl-iphone" hidden></div>
+    <div class="prow" id="regl-version"><p class="plab">Version</p><p class="src"><b id="app-version">v18</b> · 8 nov. 2026</p></div>
+  </div>
+  <h2>Tes cours et tes données</h2>
+  <div class="group">
+    <button class="btn" id="b-prof-notes" type="button"><span class="t">Notes et surlignages</span><span class="s" id="b-prof-notes-s">Ce que tu as surligné ou noté dans tes fiches, et tes notes perso</span></button>
+    <button class="btn" id="b-prof-packs" type="button"><span class="t">Importer un cours</span><span class="s" id="b-prof-packs-s">Un pack fait par une IA à partir de ton cours</span></button>
+    <button class="btn" id="b-prof-sauve" type="button"><span class="t">Sauvegarder ou restaurer</span><span class="s">Toute ta progression dans un fichier, à garder ou à emporter ailleurs</span></button>
+  </div>
+  <h2>Une erreur, une idée ?</h2>
+  <div class="group" id="prof-sig">
+    <button class="btn" id="b-prof-contact" type="button"><span class="t">Contact</span><span class="s">Un message libre : une idée, une gêne, une question</span></button>
+    <button class="btn" id="b-prof-sigs" type="button" aria-expanded="false" aria-controls="prof-sigs"><span class="t">Mes signalements</span><span class="s" id="b-prof-sigs-s">Rien pour l'instant</span></button>
+  </div>
+  <div class="prof-sigs" id="prof-sigs" hidden></div>
+  <h2>Aide</h2>
+  <div class="group"><button class="btn" id="b-guide" type="button"><span class="t">Revoir le guide de l'app</span><span class="s">La séance du jour, ta confiance, tes examens</span></button></div>
+</section>
+<section id="packs" hidden>
+  <h1 class="h-mid">Importer un cours</h1>
+  <p class="lead">Une IA transforme ton cours en pack ; l'app le vérifie, puis l'ajoute à tes matières. Le pack reste dans ce navigateur : pense à la sauvegarde.</p>
+  <ol class="pk-etapes">
+    <li>Copie la consigne.</li>
+    <li>Colle-la dans l'IA de ton choix (Claude, ChatGPT, Le Chat…) avec tous les documents d'un même cours. Elle te dit ce qu'elle a compris, te propose un plan et te pose ses questions : réponds, ajoute tes notes si tu veux, puis dis « vas-y ».</li>
+    <li>Ouvre le fichier du pack qu'elle te rend, ou colle son texte ici. Vérifie, puis ajoute.</li>
+  </ol>
+  <p class="src">Nouvelles séances ou correction d'un cours déjà importé : « Compléter ou mettre à jour », sous ce cours en bas de page.</p>
+  <div class="ag-btns"><button class="sbtn" id="b-pk-modele" type="button">Copier la consigne</button></div>
+  <p class="src pk-note" id="pk-modele-note" role="status"></p>
+  <div id="pk-modele-zone"></div>
+  <div class="pcard pk-saisie">
+    <div class="prow">
+      <label class="plab" for="pk-texte">Le pack</label>
+      <textarea class="field mono" id="pk-texte" rows="8" placeholder="# Pack · …" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+      <div class="ag-btns"><button class="sbtn" id="b-pk-verif" type="button">Vérifier</button><label class="link pk-fichier" for="pk-fichier">Ouvrir un fichier</label><input type="file" id="pk-fichier" accept=".md,.txt,text/plain,text/markdown" hidden></div>
+    </div>
+  </div>
+  <div id="pk-res" aria-live="polite"></div>
+  <h2 id="pk-liste-t" hidden>Cours importés</h2>
+  <div class="group" id="pk-liste"></div>
+</section>
+<section id="sauve" hidden>
+  <h1 class="h-mid">Sauvegarde</h1>
+  <p class="lead">Toute ta progression dans un fichier : ta mémoire de révision, tes erreurs et tes marques, tes exercices, tes examens, tes réglages et tes cours importés.</p>
+  <div class="pcard">
+    <div class="prow">
+      <p class="plab">Sauvegarder</p>
+      <p class="src" id="sv-info"></p>
+      <div class="ag-btns"><button class="sbtn" id="b-sv-fichier" type="button">Télécharger le fichier</button><button class="link" id="b-sv-copier" type="button">Copier le texte</button></div>
+      <p class="src pk-note" id="sv-note" role="status"></p>
+      <div id="sv-zone"></div>
+    </div>
+    <div class="prow">
+      <p class="plab">Restaurer</p>
+      <p class="src">Remplace ce qui est gardé dans ce navigateur par une sauvegarde, puis relance l'app.</p>
+      <textarea class="field mono" id="sv-texte" rows="3" placeholder="Colle ici le texte d'une sauvegarde" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+      <div class="ag-btns"><button class="sbtn" id="b-sv-restaurer" type="button">Restaurer</button><label class="link pk-fichier" for="sv-fichier">Ouvrir un fichier</label><input type="file" id="sv-fichier" accept=".json,application/json,text/plain" hidden></div>
+      <div class="pk-conf" id="sv-conf" hidden>
+        <p id="sv-conf-t"></p>
+        <div class="ag-btns"><button class="sbtn" id="b-sv-oui" type="button">Oui, remplacer</button><button class="link" id="b-sv-non" type="button">Annuler</button></div>
+      </div>
+      <p class="src pk-note" id="sv-res" role="status"></p>
+    </div>
+  </div>
+  <p class="src" id="sv-compte"></p>
+  <h2>Changer de version</h2>
+  <div class="pcard">
+    <div class="prow" id="sv-export">
+      <p class="plab">Tout exporter</p>
+      <p class="src">Pour passer à une autre version de l'app (Maitrise) ou à un autre appareil : tes univers, tes matières avec leur cours, ta progression et ton profil, dans un seul fichier.</p>
+      <div class="ag-btns"><button class="sbtn" id="b-dx-fichier" type="button">Télécharger le fichier</button><button class="link" id="b-dx-copier" type="button">Copier le texte</button></div>
+      <p class="src pk-note" id="dx-note" role="status"></p>
+      <div id="dx-zone"></div>
+    </div>
+    <div class="prow" id="sv-import" hidden>
+      <p class="plab">Importer des données</p>
+      <p class="src">Le fichier « Tout exporter » d'une autre version : il remplace ce que l'app garde sur cet appareil.</p>
+      <div id="sv-import-w"></div>
+    </div>
+  </div>
+</section>
+<section id="hub" hidden>
+  <div class="hub-tete"><p class="eyebrow" id="hub-date"></p><button class="univ-pastille" id="b-hub-univers" type="button" hidden></button></div>
+  <h1 id="hub-titre">Aujourd'hui</h1>
+  <div id="hub-today"></div>
+  <div id="hub-depart"></div>
+  <div id="hub-exams"></div>
+  <div id="hub-agenda"></div>
+  <h2 id="hub-mats-t">Tes matières</h2>
+  <div class="group" id="hub-mats"></div>
+</section>
+<section id="bach" hidden>
+  <h1 id="bach-titre">Réviser</h1>
+  <button type="button" class="rch-entree" id="b-bach-cherche" aria-label="Chercher dans tes cours (raccourci : touche /)" hidden>
+    <svg class="rch-loupe" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7L17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="rch-entree-t">Chercher dans tes cours</span><kbd>/</kbd>
+  </button>
+  <p class="bach-outils"><button type="button" class="link" id="b-bach-couleurs" aria-expanded="false" aria-controls="bach-couleurs">Couleurs des matières</button></p>
+  <div class="mcol" id="bach-couleurs" hidden></div>
+  <div id="bach-list"></div>
+  <div class="group bach-carnet" id="bach-carnet"></div>
+</section>
+
+<section id="home" hidden>
+  <p class="eyebrow" id="h-eyebrow"></p>
+  <p class="al-home" id="h-plan" hidden><button type="button" class="link" id="b-h-plan">Plan du jour ›</button></p>
+  <p class="al-home" id="h-alire" hidden><button type="button" class="link" id="b-h-alire">À lire avant l'examen ›</button></p>
+  <h1 id="h-title"></h1>
+  <div id="h-etat"></div>
+  <div id="home-empty" class="empty" hidden></div>
+  <div id="home-remplir"></div>
+  <div id="home-body"></div>
+  <details class="h-src" id="h-src-d"><summary>Sources du contenu</summary><p class="src" id="h-src"></p></details>
+</section>
+<section id="chap" hidden>
+  <p class="eyebrow" id="ch-eyebrow"></p>
+  <h1 class="h-mid" id="ch-titre"></h1>
+  <p class="statline" id="ch-etat"></p>
+  <div id="ch-cours"></div>
+  <div id="ch-act"></div>
+  <div id="ch-carnet"></div>
+  <div id="ch-marches"></div>
+  <div id="ch-suite"></div>
+</section>
+
+<section id="qcm" hidden>
+  <h1 class="h-mid">QCM</h1>
+  <p class="lead">Une question, quatre réponses, la correction tout de suite. Après ta réponse, dis si tu es sûr : c'est ce qui règle quand la question reviendra.</p>
+  <h2>Séries</h2>
+  <div class="grid2" id="main-btns"></div>
+  <h2>Par thème</h2>
+  <div class="group" id="themes"></div>
+</section>
+<section id="plan" hidden>
+  <p class="eyebrow" id="pl-eyebrow"></p>
+  <h1 class="h-mid" id="pl-titre">Plan du jour</h1>
+  <p class="lead" id="pl-lead"></p>
+  <div id="pl-frise" class="pl-frise" role="img" aria-label="Ton calendrier de révision"></div>
+  <div id="pl-volume" class="pl-volume"></div>
+  <div id="pl-cartes"></div>
+  <div id="pl-actions" class="pl-actions"></div>
+  <div id="pl-expl" class="pl-expl" hidden></div>
+  <h2 class="h-sous" id="pl-suite-t" hidden>Les jours suivants</h2>
+  <div id="pl-suite" class="group"></div>
+  <p class="al-fin"><button type="button" class="link" id="b-pl-exam">Ajouter ou modifier ma date d'examen</button></p>
+</section>
+
+<section id="recherche" hidden>
+  <h1 class="h-mid">Recherche</h1>
+  <form id="rch-form" role="search" autocomplete="off" novalidate>
+    <label class="rch-lab" for="rch-q">Chercher dans tes cours</label>
+    <div class="rch-champ">
+      <input class="field" id="rch-q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80" placeholder="crédit-bail, besoin en fonds de roulement…" aria-describedby="rch-aide rch-etat">
+      <button type="button" class="rch-x" id="b-rch-effacer" aria-label="Effacer la recherche" hidden>×</button>
+    </div>
+    <div class="rch-portee" id="rch-portee">
+      <label class="rch-case"><input type="checkbox" id="rch-tous"> <span>Tous les univers</span></label>
+      <span class="src" id="rch-univ"></span>
+    </div>
+  </form>
+  <p class="statline rch-etat" id="rch-etat" role="status" aria-live="polite"></p>
+  <p class="lead rch-aide" id="rch-aide">Tape un mot, ou plusieurs : ils doivent tous être dans le passage. Je cherche dans les fiches, les synthèses, les énoncés des questions, des cas et des exercices, les modèles de documents, les thèmes et les matières, sans regarder les réponses.</p>
+  <p class="src kbd-hint" id="rch-kbd">Clavier : ↓ pour aller aux résultats, ↑ ↓ pour passer de l'un à l'autre, Entrée pour ouvrir, / pour revenir au champ.</p>
+  <div id="rch-res"></div>
+</section>
+<section id="lire" hidden>
+  <p class="eyebrow" id="al-eyebrow"></p>
+  <h1 class="h-mid">À lire avant</h1>
+  <p class="lead" id="al-lead"></p>
+  <div id="al-prog"></div>
+  <div id="al-liste"></div>
+  <p class="al-fin"><button type="button" class="link" id="b-al-modif">Modifier l'examen ou ses thèmes</button></p>
+</section>
+
+<section id="cours" hidden>
+  <h1 class="h-mid">Cours</h1>
+  <p class="lead">Une fiche par thème : l'essentiel à retenir, puis le cours pas à pas, avec un exemple tiré de tes cas. Lis la fiche d'un thème avant ses questions.</p>
+  <p class="src cours-revue" id="cours-revue" hidden></p>
+  <div class="group" id="cours-liste"></div>
+  <p class="src" id="cours-manque" hidden></p>
+</section>
+<section id="fiche" hidden>
+  <p class="eyebrow" id="fi-eyebrow"></p>
+  <h1 class="h-mid" id="fi-titre"></h1>
+  <p class="statline" id="fi-duree"></p>
+  <p class="fi-ex" id="fi-ex-w" hidden><button class="chip" id="b-fi-ex" type="button" aria-pressed="true"></button></p>
+  <details class="revue" id="fi-revue" hidden><summary id="fi-revue-s"></summary><div class="revue-c" id="fi-revue-c"></div></details>
+  <p class="lead fi-intro" id="fi-intro" hidden></p>
+  <nav class="fi-plan" id="fi-plan" aria-label="Plan de la fiche" hidden></nav>
+  <div class="cours cours-ess" id="fi-ess"></div>
+  <div class="cours" id="fi-corps"></div>
+  <div class="cours cours-ess fi-ret" id="fi-ret" hidden></div>
+  <details class="fi-avant" id="fi-avant" hidden></details>
+  <p class="src" id="fi-src"></p>
+  <p class="sig-l"><button class="link sig-b" id="b-sig-fi" type="button">Signaler une erreur dans cette fiche</button></p>
+  <div id="fi-actions"></div>
+</section>
+<section id="docs" hidden>
+  <h1 class="h-mid" id="docs-titre">Modèles</h1>
+  <p class="lead">Les documents de l'examen dans leur ordre, ligne par ligne : le code de chaque ligne dans la liasse fiscale, et ce que ton analyse en fait. Pour savoir où chercher chaque chiffre le jour J.</p>
+  <input class="field docs-q" id="docs-q" type="search" autocomplete="off" spellcheck="false" placeholder="Chercher : crédit-bail, escompte, DU…" aria-label="Chercher une ligne dans les documents">
+  <div class="chips docs-seg" id="docs-seg"></div>
+  <p class="src" id="docs-nb"></p>
+  <div id="docs-corps"></div>
+  <p class="src" id="docs-src"></p>
+</section>
+<section id="notes" hidden>
+  <h1 class="h-mid">Notes et surlignages</h1>
+  <p class="lead">Ce que tu as surligné ou noté dans tes fiches, et tes notes perso. Pour surligner : sélectionne un passage d'une fiche, puis «&nbsp;+&nbsp;».</p>
+  <div class="nt-barre">
+    <label class="cn-f" id="nt-mat-l"><span class="plab">Matière</span><select class="field" id="nt-mat"></select></label>
+    <div class="nt-boutons"><button class="sbtn" id="b-nt-nouv" type="button">+ Nouvelle note</button><button class="link" id="b-nt-copier" type="button">Copier tout pour ton IA</button></div>
+  </div>
+  <p class="src" id="nt-copie-note" role="status"></p><div id="nt-copie-zone"></div>
+  <div id="nt-liste"></div>
+</section>
+<section id="carnet" hidden>
+  <h1 class="h-mid">Carnet d'erreurs</h1>
+  <p class="lead" id="cn-regle"></p>
+  <div class="cn-filtres">
+    <label class="cn-f" id="cn-mat-l"><span class="plab">Matière</span><select class="field" id="cn-mat"></select></label>
+    <label class="cn-f" id="cn-th-l" hidden><span class="plab">Thème</span><select class="field" id="cn-th"></select></label>
+  </div>
+  <div class="chips cn-seg" id="cn-seg"></div>
+  <div class="group" id="cn-go"></div>
+  <div id="cn-liste"></div>
+</section>
+<section id="conslist" hidden>
+  <h1 class="h-mid" id="cons-titre">Construire</h1>
+  <p class="lead">Tu construis un tableau comme à l'examen, ligne par ligne. À chaque ligne, la liasse s'affiche vierge : touche la ou les cases qui servent, avec leur signe, puis vérifie. Pour savoir prendre chaque chiffre au bon endroit, et dans le bon sens.</p>
+  <div class="group" id="cons-list"></div>
+</section>
+<section id="cons" hidden>
+  <p class="eyebrow" id="cq-eyebrow"></p>
+  <h1 class="h-small" id="cq-titre"></h1>
+  <div class="bar cq-prog"><i id="cq-bar"></i></div>
+  <details class="cq-d" id="cq-ctx-d"><summary>L'énoncé</summary><div class="ctx" id="cq-ctx"></div></details>
+  <details class="cq-d" id="cq-fait-d" open><summary id="cq-fait-t">Ton tableau</summary><div id="cq-fait"></div></details>
+  <div class="cq-ligne" id="cq-ligne">
+    <p class="eyebrow">Ligne à construire</p>
+    <h2 class="cq-l-t" id="cq-l-t"></h2>
+    <p class="src" id="cq-l-s"></p>
+    <div class="cq-sel" id="cq-sel" aria-live="polite"></div>
+    <div class="fb" id="cq-fb" hidden aria-live="polite"></div>
+  </div>
+  <div class="cq-pal" id="cq-pal">
+    <div class="seg cq-rempli" id="cq-rempli">
+      <button class="seg-b" id="b-cq-vierge" type="button" aria-pressed="true">Liasse vierge</button>
+      <button class="seg-b" id="b-cq-chiffres" type="button" aria-pressed="false">Avec les chiffres</button>
+    </div>
+    <input class="field docs-q" id="cq-q" type="search" autocomplete="off" spellcheck="false" placeholder="Chercher une case : emprunts, stocks, DU…" aria-label="Chercher une case dans les documents">
+    <div class="chips docs-seg" id="cq-seg"></div>
+    <p class="src" id="cq-nb"></p>
+    <div class="cq-doc" id="cq-doc"></div>
+  </div>
+  <div class="nextbar cq-nextbar" id="cq-bar-b">
+    <div class="cq-aides">
+      <button class="link" id="b-cq-ind" type="button" hidden>Un indice</button>
+      <button class="link" id="b-cq-cor" type="button" hidden>Voir la correction</button>
+    </div>
+    <button class="btn primary" id="b-cq-ok" type="button"><span class="t">Vérifier</span></button>
+  </div>
+  <div id="cq-fin" hidden>
+    <h2>Ton tableau terminé</h2>
+    <div id="cq-fin-c"></div>
+    <div class="group">
+      <button class="btn primary" id="b-cq-refaire" type="button"><span class="t">Recommencer ce tableau</span></button>
+      <button class="btn" id="b-cq-fiche" type="button"><span class="t">Relire la fiche du thème</span></button>
+      <button class="btn" id="b-cq-liste" type="button"><span class="t">Autres tableaux à construire</span></button>
+    </div>
+  </div>
+</section>
+<section id="caslist" hidden>
+  <h1 class="h-mid">Cas guidés</h1>
+  <p class="lead">Une situation complète, puis des questions à choix, étape par étape. Pour appliquer le cours avant les exercices rédigés.</p>
+  <div class="group" id="cas"></div>
+</section>
+<section id="quiz" hidden>
+  <div class="top">
+    <div class="top-g">
+      <button class="link" id="b-mark" type="button" aria-pressed="false">☆ Marquer</button>
+      <button class="link" id="b-choix" type="button" aria-pressed="false" title="Cacher les choix pour cette série">○ Réfléchir d'abord</button>
+    </div>
+    <div class="score" id="score">0 / 0</div>
+  </div>
+  <div class="bar"><i id="pbar"></i></div>
+  <div class="pause" id="pause" hidden>
+    <p><b>24 minutes de travail d'affilée.</b> Fais une pause de 6 minutes : lève-toi, bois de l'eau, sans écran. Des pauses fixes réduisent la fatigue et gardent la concentration.</p>
+    <button class="link" id="b-pause-ok" type="button">D'accord</button>
+  </div>
+  <p class="eyebrow" id="qmeta"></p>
+  <div class="ctx" id="ctx" hidden></div>
+  <h2 class="q" id="qtext"></h2>
+  <button class="link" id="b-bareme" type="button" hidden>Afficher le barème fourni</button>
+  <div class="bareme" id="bareme" hidden></div>
+  <button class="link rep-b" id="b-rep" type="button" aria-controls="rep" aria-expanded="false" hidden>Où trouver ça dans les documents ?</button>
+  <div class="rep" id="rep" hidden></div>
+  <div class="pause tip" id="tip-q" hidden>
+    <p><b>Première séance.</b> Choisis ta réponse, puis dis si tu es sûr. Sois honnête : c'est ce qui fixe la date de la prochaine révision.</p>
+    <button class="link" id="b-tip-q" type="button">Compris</button>
+  </div>
+  <div id="opts"></div>
+  <div class="nextbar choix-bar" id="choix-bar" hidden>
+    <p class="choix-t">Réfléchis d'abord : ta réponse en tête, puis regarde les choix.</p>
+    <button class="btn" id="b-voir-choix" type="button">Voir les choix</button>
+  </div>
+  <div class="rl" id="rl" hidden>
+    <p class="rl-t" id="rl-t">Sans les choix : tu l'avais réussie en étant sûr. Réponds de mémoire, avec tes mots.</p>
+    <input class="field rl-in" id="rl-in" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Ta réponse" aria-label="Ta réponse, de mémoire">
+    <div class="ag-btns" id="rl-act"><button class="sbtn" id="b-rl-ok" type="button">Valider</button><button class="link" id="b-rl-nsp" type="button">Je ne sais plus</button></div>
+    <div class="rl-rev" id="rl-rev" hidden>
+      <p class="rl-l">Réponse attendue</p>
+      <p class="rl-att" id="rl-att"></p>
+      <p class="src rl-ind" id="rl-ind"></p>
+      <div id="rl-juge">
+        <p class="rl-q">Ta réponse disait-elle la même chose ?</p>
+        <div class="conf-row"><button class="cbtn" id="b-rl-faux" type="button">Non, raté<kbd>N</kbd></button><button class="cbtn" id="b-rl-juste" type="button">Oui, juste<kbd>O</kbd></button></div>
+      </div>
+    </div>
+  </div>
+  <div id="conf-home"><div class="conf" id="conf" hidden>
+    <p class="conf-q">Avant la correction, tu es :</p>
+    <div class="conf-row">
+      <button class="cbtn" id="cf-guess" type="button">Au hasard<kbd>H</kbd></button>
+      <button class="cbtn" id="cf-hes" type="button">J'hésite<kbd>J</kbd></button>
+      <button class="cbtn" id="cf-sure" type="button">Sûr<kbd>S</kbd></button>
+    </div>
+  </div></div>
+  <div class="fb" id="fb" hidden aria-live="polite">
+    <p class="fbh" id="fbh"></p>
+    <p id="fbe"></p>
+    <p class="fbn" id="fbn" hidden></p>
+    <p class="src" id="fbs"></p>
+    <details class="fb-cours" id="fb-cours" hidden><summary id="fb-cours-t"></summary><div class="cours" id="fb-cours-c"></div></details>
+    <details class="fb-cours fb-rep" id="fb-rep" hidden><summary id="fb-rep-t"></summary><div class="doc" id="fb-rep-c"></div></details>
+    <p class="sig-l"><button class="link sig-b" id="b-sig-q" type="button">Signaler une erreur</button></p>
+  </div>
+  <div class="pause tip" id="tip-fb" hidden>
+    <p id="tip-fb-t"></p>
+    <button class="link" id="b-tip-fb" type="button">Compris</button>
+  </div>
+  <div class="ask" id="ask" hidden>
+    <button class="askbtn" id="b-explain" type="button">Explique-moi simplement</button>
+    <div class="aibox" id="aibox" hidden>
+      <p class="eyebrow" style="margin-bottom:8px">Explication de Claude</p>
+      <div class="aitext" id="aitext" aria-live="polite"></div>
+      <p class="src" id="ainote"></p>
+      <button class="link" id="b-stop" type="button" hidden>Arrêter</button>
+      <div class="chips">
+        <button class="chip" id="c-ex" type="button">Un exemple chiffré</button>
+        <button class="chip" id="c-why" type="button">Pourquoi pas les autres réponses ?</button>
+      </div>
+      <form class="aform" id="aform" autocomplete="off">
+        <input id="ainput" type="text" placeholder="Une question sur celle-ci ?" aria-label="Ta question sur cette question">
+        <button id="b-send" type="submit">Envoyer</button>
+      </form>
+    </div>
+  </div>
+  <div class="ask" id="copie-ia" hidden>
+    <button class="askbtn" id="b-copie-ia" type="button">Copier la question pour ton IA</button>
+    <p class="src pk-note" id="copie-ia-note" role="status"></p>
+    <div id="copie-ia-zone"></div>
+  </div>
+  <div class="nextbar" id="nextbar" hidden><button class="btn primary" id="b-next" type="button" hidden><span class="t" id="b-next-t">Question suivante</span></button></div>
+  <p class="src" id="ai-cost" hidden>Seule l'aide de Claude utilise ton forfait Claude. Le reste de l'app n'en consomme pas.</p>
+  <p class="src kbd-hint" id="q-kbd">Clavier : A à D pour répondre, H, J ou S pour ta confiance, Entrée pour continuer.</p>
+</section>
+
+<section id="result" hidden>
+  <p class="eyebrow" id="r-mode"></p>
+  <div class="big" id="r-score"></div>
+  <p id="r-verdict" style="font-weight:600"></p>
+  <p class="lead" id="r-next" hidden></p>
+  <div class="r-actions">
+    <button class="btn primary" id="b-redo" type="button" hidden><span class="t">Refaire mes erreurs de cette série</span></button>
+    <button class="btn" id="b-again" type="button"><span class="t">Relancer la même série</span></button>
+    <button class="btn" id="b-home" type="button"><span class="t" id="b-home-t">Retour</span></button>
+  </div>
+  <div id="r-weak" hidden></div>
+  <h2>Par thème</h2>
+  <div id="r-themes"></div>
+  <details class="r-missed" id="r-missed-wrap">
+    <summary id="r-missed-t">À revoir</summary>
+    <div id="r-missed"></div>
+  </details>
+</section>
+
+<section id="drillstart" hidden>
+  <p class="eyebrow">Sans calculatrice</p>
+  <h1 class="h-mid">Calcul mental et pièges chiffrés</h1>
+  <p class="lead">Des calculs tirés au hasard, avec les chiffres du cours. Quand ta réponse correspond à une erreur classique, l'écran te dit laquelle.</p>
+  <h2>Thème</h2>
+  <div id="dr-cats"></div>
+  <h2>Longueur</h2>
+  <div id="dr-lens"></div>
+  <button class="btn primary" id="b-drgo" type="button" style="margin-top:14px"><span class="t">Lancer</span><span class="s">Réponds au calcul, sans calculatrice. Vise moins de 30 secondes par question.</span></button>
+  <details class="ss-detail">
+    <summary>Les pièges chiffrés en un coup d'œil</summary>
+    <ul class="rules" id="dr-traps"></ul>
+  </details>
+</section>
+
+<section id="drill" hidden>
+  <div class="top">
+    <div class="score" id="dr-time">00:00</div>
+    <div class="score" id="dr-score">0 / 0</div>
+  </div>
+  <div class="bar"><i id="dr-bar"></i></div>
+  <p class="eyebrow" id="dr-meta"></p>
+  <h2 class="q" id="dr-q"></h2>
+  <button class="link" id="b-drbareme" type="button" hidden>Afficher le barème fourni</button>
+  <div class="bareme" id="drbareme" hidden></div>
+  <form id="dr-form" autocomplete="off">
+    <div class="inrow"><input class="field" id="dr-in" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Ta réponse"><span class="unit" id="dr-unit"></span></div>
+    <button class="btn primary" id="b-drok" type="submit" style="margin-top:12px"><span class="t">Valider</span></button>
+  </form>
+  <div class="fb" id="dr-fb" hidden aria-live="polite">
+    <p class="fbh" id="dr-fbh"></p>
+    <p id="dr-trap" class="v-ko" hidden></p>
+    <p id="dr-fbe"></p>
+    <p class="src" id="dr-fbt"></p>
+  </div>
+  <div class="nextbar" id="dr-nextbar" hidden><button class="btn primary" id="b-drnext" type="button" hidden><span class="t" id="b-drnext-t">Question suivante</span></button></div>
+</section>
+
+<section id="drillres" hidden>
+  <p class="eyebrow" id="drr-meta"></p>
+  <div class="big" id="drr-score"></div>
+  <p id="drr-line" style="font-weight:600"></p>
+  <h2>Par thème</h2>
+  <div id="drr-cats"></div>
+  <div id="drr-traps-wrap">
+    <h2>Pièges dans lesquels tu es tombé</h2>
+    <div id="drr-traps"></div>
+  </div>
+  <div id="drr-missed-wrap">
+    <h2>À revoir</h2>
+    <div id="drr-missed"></div>
+  </div>
+  <div style="margin-top:18px" id="drr-actions"></div>
+</section>
+
+<section id="simstart" hidden>
+  <p class="eyebrow" id="ss-eyebrow"></p>
+  <h1 class="h-mid" id="ss-title"></h1>
+  <p class="lead" id="ss-lead"></p>
+  <button class="btn primary" id="b-simgo" type="button" style="margin-top:14px"><span class="t">Lancer la simulation</span><span class="s" id="ss-go-s"></span></button>
+  <details class="ss-detail">
+    <summary>Les règles et le programme en détail</summary>
+    <h2>Les règles</h2>
+    <ul class="rules" id="ss-rules"></ul>
+    <h2>Au programme</h2>
+    <ul class="rules" id="ss-prog"></ul>
+    <p class="src" style="margin-top:14px" id="ss-note"></p>
+  </details>
+</section>
+
+<section id="sim" hidden>
+  <div class="simbar">
+    <div class="top">
+      <button class="link" id="b-simquit" type="button">Abandonner</button>
+      <div class="score" id="sim-time" role="timer" aria-live="off">60:00</div>
+    </div>
+    <div class="tabs">
+      <button class="tab sel" id="t-quiz" type="button">Quiz</button>
+      <button class="tab" id="t-cas" type="button">Cas pratique</button>
+    </div>
+  </div>
+  <div id="sim-quiz">
+    <div class="qgrid" id="qgrid"></div>
+    <p class="src" style="margin:0 0 14px">Case pleine : répondue. Point rouge : marquée pour y revenir.</p>
+    <p class="eyebrow" id="sq-meta"></p>
+    <div class="ctx" id="sq-ctx" hidden></div>
+    <h2 class="q" id="sq-text"></h2>
+    <button class="link" id="b-sqbareme" type="button" hidden>Afficher le barème fourni</button>
+    <div class="bareme" id="sqbareme" hidden></div>
+    <div id="sq-opts"></div>
+    <button class="link" id="b-sqflag" type="button">☆ Marquer pour y revenir</button>
+    <div class="navrow">
+      <button class="btn" id="b-sqprev" type="button"><span class="t">← Précédente</span></button>
+      <button class="btn" id="b-sqnext" type="button"><span class="t" id="b-sqnext-t">Suivante →</span></button>
+    </div>
+  </div>
+  <div id="sim-cas" hidden>
+    <p class="eyebrow" id="sc-meta"></p>
+    <h1 class="h-small" id="sc-title"></h1>
+    <div class="ctx" id="sc-ctx"></div>
+    <button class="link" id="b-scbareme" type="button" hidden>Afficher le barème fourni</button>
+    <div class="bareme" id="scbareme" hidden></div>
+    <div id="sc-subs"></div>
+    <h2>Brouillon</h2>
+    <textarea class="field" id="sc-bro" rows="6" placeholder="Pose tes calculs ici, comme sur une feuille d'examen."></textarea>
+  </div>
+  <div style="margin-top:20px">
+    <button class="btn primary" id="b-simsubmit" type="button"><span class="t" id="b-simsubmit-t">Rendre ma copie</span><span class="s" id="b-simsubmit-s"></span></button>
+  </div>
+</section>
+
+<section id="simres" hidden>
+  <p class="eyebrow" id="sr-meta"></p>
+  <h1 class="h-mid">Résultat de la simulation</h1>
+  <div class="sum" id="sr-sum"></div>
+  <p class="src" id="sr-note"></p>
+  <h2>Quiz par thème</h2>
+  <div id="sr-themes"></div>
+  <h2>Cas pratique</h2>
+  <div id="sr-cas"></div>
+  <div id="sr-missed-wrap">
+    <h2>Quiz : à revoir</h2>
+    <div id="sr-missed"></div>
+  </div>
+  <div id="sr-actions" style="margin-top:18px"></div>
+</section>
+
+<section id="exlist" hidden>
+  <h1 class="h-mid">Exercices rédigés</h1>
+  <p class="lead" id="exl-lead"></p>
+  <button class="link" id="b-exfilter" type="button">Voir seulement les marqués</button>
+  <div id="exitems"></div>
+</section>
+
+<section id="ex" hidden>
+  <div class="top">
+    <button class="link" id="b-exmark" type="button" aria-pressed="false">☆ Marquer</button>
+    <div class="score" id="ex-time">00:00</div>
+  </div>
+  <div class="seg" id="ex-mode">
+    <button class="seg-b" id="ex-mode-guide" type="button" aria-pressed="true">Guidé</button>
+    <button class="seg-b" id="ex-mode-exam" type="button" aria-pressed="false">Comme à l'examen</button>
+  </div>
+  <p class="src ex-mode-s" id="ex-mode-s"></p>
+  <p class="eyebrow" id="ex-meta"></p>
+  <h1 class="h-small" id="ex-title"></h1>
+  <div class="ctx" id="ex-ctx"></div>
+  <button class="link" id="b-exbareme" type="button" hidden>Afficher le barème fourni</button>
+  <div class="bareme" id="exbareme" hidden></div>
+  <button class="link rep-b" id="b-exrep" type="button" aria-controls="exrep" aria-expanded="false" hidden>Où trouver ça dans les documents ?</button>
+  <div class="rep" id="exrep" hidden></div>
+  <div class="sum" id="ex-summary" hidden></div>
+  <div class="ex-gnav" id="ex-gnav" hidden>
+    <button class="link" id="b-exg-prev" type="button">‹ Précédente</button>
+    <span class="ex-gpos" id="ex-gpos"></span>
+    <button class="link" id="b-exg-next" type="button">Suivante ›</button>
+  </div>
+  <div id="ex-subs"></div>
+  <div id="ex-ask-home">
+    <div class="ask" id="ex-ask" hidden>
+      <button class="btn" id="b-exq-open" type="button"><span class="t">Poser une question à Claude</span><span class="s" id="exq-sub"></span></button>
+      <div class="aibox" id="exq-box" hidden>
+        <div class="exq-h">
+          <p class="eyebrow" id="exq-focus">Question à Claude</p>
+          <button class="link" id="b-exq-close" type="button">Réduire</button>
+        </div>
+        <button class="link" id="b-exq-all" type="button" hidden>Poser plutôt sur tout l'exercice</button>
+        <div class="aitext" id="exq-text" aria-live="polite"></div>
+        <p class="src" id="exq-note"></p>
+        <button class="link" id="b-exq-stop" type="button" hidden>Arrêter</button>
+        <div class="chips" id="exq-chips"></div>
+        <form class="aform" id="exq-form" autocomplete="off">
+          <input id="exq-input" type="text" placeholder="Ta question…" aria-label="Ta question à Claude">
+          <button id="b-exq-send" type="submit">Envoyer</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <h2>Brouillon</h2>
+  <textarea class="field" id="ex-bro" rows="6" placeholder="Pose tes calculs ici, comme sur une feuille d'examen."></textarea>
+  <div id="ex-actions" style="margin-top:14px"></div>
+  <div class="aibox" id="ex-ai" hidden>
+    <p class="eyebrow" style="margin-bottom:8px">Avis de Claude sur ta copie</p>
+    <div class="pre" id="ex-ai-text" aria-live="polite"></div>
+    <p class="src" id="ex-ai-note"></p>
+    <button class="link" id="b-exai-stop" type="button" hidden>Arrêter</button>
+  </div>
+</section>
+
+</div>
+<header class="appbar" id="appbar" hidden>
+  <button class="nav-retour" id="nav-retour" type="button" hidden><svg class="ic-ret" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg><svg class="ic-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span id="nav-retour-lab">Retour</span></button>
+  <p class="nav-titre" id="nav-titre"></p>
+</header>
+<nav class="ongs" id="tabbar" aria-label="Navigation" hidden>
+  <button type="button" class="ong" id="tab-hub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg><span>Aujourd'hui</span></button>
+  <button type="button" class="ong" id="tab-rev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg><span>Réviser</span></button>
+  <button type="button" class="ong" id="b-agenda"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Agenda</span></button>
+  <button type="button" class="ong" id="tab-evol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M5 15l4.5-4.5 3.5 3 6-6.5"/></svg><span>Progrès</span></button>
+  <button type="button" class="ong" id="tab-prof"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.3 7.5-5.3s6.3 1.7 7.5 5.3"/></svg><span>Profil</span></button>
+</nav>
+</div>
+<div class="menu-voile" id="menu-voile" hidden></div>
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Univers" hidden>
+  <div class="menu-tete"><p class="menu-t">Univers</p><button class="link" id="menu-fermer" type="button">Fermer</button></div>
+  <div class="menu-univ" id="menu-univ">
+    <p class="menu-lab">Passe d'un univers à l'autre</p>
+    <div class="univ-liste" id="menu-univ-liste"></div>
+  </div>
+</div>
+<div class="cosmos" id="cosmos" aria-hidden="true" hidden>
+  <canvas class="cos-ciel" id="cos-loin"></canvas>
+  <canvas class="cos-ciel" id="cos-pres"></canvas>
+  <div class="cos-piste" id="cos-piste"></div>
+</div>
+<p class="cos-annonce" id="cos-annonce" aria-live="polite"></p>
+<button type="button" class="calc-b" id="b-calc" aria-expanded="false" aria-controls="calc" aria-keyshortcuts="Alt+C" title="Calculatrice (Alt + C)" aria-label="Calculatrice"><span aria-hidden="true">＝</span></button>
+<div class="calc" id="calc" role="dialog" aria-label="Calculatrice" hidden>
+  <div class="calc-t"><label for="calc-in">Calculatrice</label><span class="calc-k" id="calc-raccourci">Alt + C</span><button type="button" class="nav-ico" id="calc-fermer" aria-label="Fermer la calculatrice">✕</button></div>
+  <input class="field" id="calc-in" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="Tape un calcul">
+  <p class="calc-out" id="calc-out" aria-live="polite"></p>
+  <div class="calc-hist" id="calc-hist" aria-label="Derniers calculs"></div>
+  <div class="calc-pad" id="calc-pad" role="group" aria-label="Touches de la calculatrice"></div>
+  <p class="src calc-aide" id="calc-aide">Entrée garde le résultat dans la liste. Opérations : + − × ÷ ( ) et %.</p>
+</div>
+<button type="button" class="sel-btn" id="sel-btn" hidden>Demander à Claude</button>
+<button type="button" class="sel-plus" id="sel-plus" hidden aria-haspopup="menu" aria-expanded="false" aria-controls="sel-menu" aria-label="Autres actions sur ce passage">+</button>
+<div class="sel-menu" id="sel-menu" role="menu" hidden>
+  <div class="sel-nt" id="sel-nt" role="group" aria-labelledby="sel-nt-l" hidden>
+    <p class="sel-nt-l" id="sel-nt-l">Surligner</p>
+    <div class="nt-couls">
+      <button type="button" role="menuitem" class="sel-mi nt-coul" id="b-sel-c1" data-c="1"><span class="nt-pastille nt-c1" aria-hidden="true"></span>Jaune</button>
+      <button type="button" role="menuitem" class="sel-mi nt-coul" id="b-sel-c2" data-c="2"><span class="nt-pastille nt-c2" aria-hidden="true"></span>Vert</button>
+      <button type="button" role="menuitem" class="sel-mi nt-coul" id="b-sel-c3" data-c="3"><span class="nt-pastille nt-c3" aria-hidden="true"></span>Bleu</button>
+    </div>
+    <button type="button" role="menuitem" class="sel-mi" id="b-sel-note">Ajouter une note</button>
+    <hr class="sel-sep">
+  </div>
+  <button type="button" role="menuitem" class="sel-mi" id="b-sel-sig">Signaler une erreur</button>
+  <button type="button" role="menuitem" class="sel-mi" id="b-sel-idee">Proposer une idée</button>
+</div>
+<div class="sel-bulle" id="sel-bulle" role="dialog" aria-labelledby="sel-titre" hidden>
+  <div class="sel-tete"><p class="sel-titre" id="sel-titre">Ta question sur ce passage</p><button class="nav-ico" id="sel-fermer" type="button" aria-label="Fermer la question"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <blockquote class="sel-cite" id="sel-cite"></blockquote>
+  <p class="src sel-lieu" id="sel-lieu"></p>
+  <p class="src sel-cache" id="sel-cache" hidden>Tu n'as pas encore répondu : Claude t'aide à trouver sans donner la réponse.</p>
+  <div class="chips" id="sel-chips"></div>
+  <div class="sel-fil" id="sel-fil" aria-live="polite"></div>
+  <textarea class="field" id="sel-q" rows="2" placeholder="Ta question sur ce passage…" aria-label="Ta question"></textarea>
+  <div class="sel-actions"><button type="button" class="sbtn" id="sel-go">Demander</button><button type="button" class="link" id="sel-stop" hidden>Arrêter</button></div>
+  <p class="src" id="sel-note" role="status"></p><div id="sel-zone"></div>
+  <p class="src sel-cout" id="sel-cout">Seule l'aide de Claude utilise ton forfait Claude.</p>
+</div>

@@ -1,0 +1,15 @@
+{
+  "id": "demo",
+  "nom": "Démo",
+  "description": "Un univers d'exemple : maths financières de base, écrit pour la démonstration.",
+  "libelle_matieres": "matières",
+  "vide": "Aucune matière prête pour l'instant.",
+  "galaxie": {
+    "teinte": 190,
+    "bras": 2,
+    "enroulement": 2.7,
+    "inclinaison": -0.35,
+    "aplatissement": 0.52
+  },
+  "matieres": ["maths-financieres"]
+}
