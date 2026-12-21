@@ -35,6 +35,21 @@ function etatVide(titre,texte,lib,fn,id){
 }
 /* v20 : une vibration légère sur téléphone (là où le navigateur le permet, et si le réglage est laissé allumé) */
 var KVIB="qfcc2.vibrer";
+/* v20 : un son discret, synthétisé (aucun fichier) : deux notes montantes quand c'est juste et sûr, une note grave si c'est raté.
+   Même réglage que les vibrations. */
+var SON=null;
+function sonner(ok,sur){
+  try{
+    if(!load(KVIB,1))return;var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    if(!SON)SON=new AC();if(SON.state==="suspended")SON.resume();
+    var t0=SON.currentTime,notes=ok?(sur?[660,990]:[660]):[220];
+    notes.forEach(function(f,i){
+      var o=SON.createOscillator(),g=SON.createGain(),t=t0+i*.09;
+      o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(ok?.06:.05,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+(ok?.22:.3));
+      o.connect(g);g.connect(SON.destination);o.start(t);o.stop(t+.35);
+    });
+  }catch(e){}
+}
 function vibrer(motif){try{if(load(KVIB,1)&&navigator.vibrate&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches)navigator.vibrate(motif);}catch(e){}}
 function mmss(t){var m=Math.floor(t/60),s=t%60;return (m<10?"0":"")+m+":"+(s<10?"0":"")+s;}
 
@@ -294,7 +309,7 @@ function renderQ(){
   $("score").textContent=S.right+" / "+S.done;$("score").hidden=!S.done;
   var sc=serieCompte(serieIds(),S.i);
   $("pbar").style.width=Math.round((sc.k-(sc.rep?0:1))/sc.n*100)+"%";
-  var meta=S.label+" · "+(sc.rep?tx("core.rattrapage"):sc.k+" / "+sc.n)+(S.label===themeName(it.th)||S.label.indexOf(themeName(it.th)+" · ")===0?"":" · "+themeName(it.th));
+  var meta=S.label+" · "+(sc.rep?(sc.k===sc.n?tnx("core.rattrapage_fin",S.list.length-S.i):tx("core.rattrapage")):sc.k+" / "+sc.n)+(S.label===themeName(it.th)||S.label.indexOf(themeName(it.th)+" · ")===0?"":" · "+themeName(it.th));
   if(blocOn("maitrise")){if(it.n&&S.label.indexOf(" · "+maiNom(it.n))<0)meta+=" · "+maiNom(it.n);if(it.r&&maiRegard(it.r)&&S.label!==maiRegard(it.r).nom)meta+=" · "+maiRegard(it.r).nom;}
   $("qmeta").textContent=meta;
   updateMark();
@@ -346,14 +361,15 @@ function choose(orig,conf,spec){
   if(spec)rep.txt=spec.txt;
   if(S.rl){rep.rl=1;rep.txt=S.rl.txt;}  /* rappel libre (03b) : la réponse tapée, jugée par l'élève */
   S.ans.push(rep);
-  vibrer(ok&&conf==="sure"?[18]:!ok?[8,60,8]:[10]);  /* v20 : une sensation, discrète (12e : réglage) */
+  vibrer(ok&&conf==="sure"?[18]:!ok?[8,60,8]:[10]);sonner(ok,conf==="sure");  /* v20 : une sensation, discrète (12e : réglage) */
   cptNoter(it.id,ok,conf,!!S.rl);  /* v16 (03h) : avant setMiss et srsReview, pour reconstruire l'avant v16 */
   setMiss(it.id,!ok);
   var mem=srsReview(it.id,ok,conf),note=[];
   if(!ok&&conf==="sure")note.push(tx("core.erreur_sure"));
   if(S.srs&&srsGrade(ok,conf)===1){
     var rc=S.reins[it.id]||0;
-    if(rc<REPRISE_MAX){S.reins[it.id]=rc+1;S.list.splice(Math.min(S.i+REPRISE_ECART,S.list.length),0,it);note.push(tx("core.revient"));}
+    if(rc<REPRISE_MAX){S.reins[it.id]=rc+1;S.list.splice(Math.min(S.i+REPRISE_ECART*(rc+1),S.list.length),0,it);  /* v20 : écart croissant (4, 8, 12…) : la retrouver, pas la reconnaître */
+      note.push(tx("core.revient"));}
   }
   if(mem)note.push(tx("core.prochaine_rev",{quand:inDays(mem.due)}));
   saveSess();

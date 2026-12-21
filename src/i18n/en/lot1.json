@@ -104,6 +104,8 @@
  "core.retour": "Back: {dest}",
  "core.revient": "It comes back as a catch-up in a few questions, without making your session longer.",
  "core.rattrapage": "Catch-up",
+ "core.rattrapage_fin.one": "Catch-up · last one",
+ "core.rattrapage_fin.other": "Catch-up · {n} to go",
  "core.fete.one": "The chapter you worked on shines on Today.",
  "core.fete.other": "The {n} chapters you worked on shine on Today.",
  "core.seance_finie": "Today’s session is done. ",

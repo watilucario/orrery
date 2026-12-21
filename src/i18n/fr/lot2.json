@@ -233,7 +233,7 @@
 "mai.bit_qcm.other": "QCM : {n} / {tot} maîtrisées ({p}, il en faut {need}){suite}",
 "mai.cas_sous": "Cas guidé · {q}",
 "mai.chap_au": " · au {nom}",
-"mai.chap_etat": "Maîtrisées {nm} / {n} · réussite {r} · tu retiens {p} · vu {vus} / {n}",
+"mai.chap_etat": "Tu retiens {p} du chapitre · {vus} / {n} questions vues · {nm} maîtrisées",
 "mai.chap_eyebrow": "Chapitre {k} sur {n}",
 "mai.chap_neuf": "{q} · pas encore commencé",
 "mai.cons_sous": "Construire · {q}",

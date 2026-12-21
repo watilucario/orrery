@@ -104,6 +104,8 @@
  "core.retour": "Retour : {dest}",
  "core.revient": "Elle revient en rattrapage dans quelques questions, sans allonger ta séance.",
  "core.rattrapage": "Rattrapage",
+ "core.rattrapage_fin.one": "Rattrapage · dernière",
+ "core.rattrapage_fin.other": "Rattrapage · encore {n}",
  "core.fete.one": "Ton chapitre travaillé brille sur l'accueil.",
  "core.fete.other": "Tes {n} chapitres travaillés brillent sur l'accueil.",
  "core.seance_finie": "Séance du jour terminée. ",
