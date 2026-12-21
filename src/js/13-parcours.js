@@ -68,6 +68,8 @@ var ONB_PROFIL={t:tx("zpar.onb_t"),
 var ONB_STEPS=[];
 function openOnb(back,mode){
   ONB.i=0;ONB.back=back||"hub";ONB.val={};ONB.mode=mode||"guide";
+  /* v20 : la promesse du premier écran dit vrai. Suivre d'un appareil à l'autre seulement si le compte Claude est joignable. */
+  ONB_PROFIL.p=[IPH.ok?tx("zpar.onb_p_iph"):PROF_COMPTE?tx("zpar.onb_p"):tx("zpar.onb_p_nav")];
   ONB.steps=[ONB_PROFIL];
   renderOnb();show("onb");
 }
@@ -173,14 +175,15 @@ function renderHub(){
     sk=Math.max(sk,streak());
   });
   if(MAT.k!==cur)activate(cur);
-  pr.forEach(function(k){
-    var D=evDonnees(k),ids=D.M.Q.filter(function(q){return !q.cas;});
-    mem+=evRappel(D,td);tot+=ids.length;vues+=ids.filter(function(q){return !!D.items[q.id];}).length;
-  });
+  /* v20 : un seul chiffre de mémoire, celui de la matière au centre (le même que Réviser, Progrès et la page de la matière) */
+  if(pr.indexOf(cur)>=0){
+    var D=evDonnees(cur),ids=D.M.Q.filter(function(q){return !q.cas;});
+    mem=evRappel(D,td);tot=ids.length;vues=ids.filter(function(q){return !!D.items[q.id];}).length;
+  }
   $("hub-date").textContent=fmtDay(td);
   hubStats(pr.length?[
     [sk?String(sk):"0",tnx("zpar.stat_serie",sk)],
-    [pct(pr.length?mem/pr.length:0),tx("zpar.stat_retenu")],
+    [pct(mem),tx("zpar.stat_retenu")],
     [vues+" / "+tot,tx("zpar.stat_vues")]
   ]:[]);
   /* v26 : le planétaire d'UNE matière. Hiérarchie : l'univers est une galaxie, la matière une étoile, le chapitre une planète.
@@ -208,8 +211,9 @@ function renderHub(){
     var chs=THEMES.slice(),tot0=0;
     chs.forEach(function(t,i){
       var tq=pool().filter(function(x){return x.th===t.k;}),cb=tq.length?cptBilan(tq):null,part=cb?cb.part:0,g0=astGraine(sel+t.k);
-      ORR.ast.push({k:t.k,arch:i*5+(Math.floor(g0)%5),graine:g0,roulis:((g0*7.3)%1-.5)*.9,hov:0});
-      var p=el("button","orr-pl mag"+(cb&&part>=.8?" faite":""));p.type="button";p.setAttribute("data-curseur",tx("zpar.chapitre"));
+      var fe=!!(ORR.fete&&ORR.fete.k===sel&&ORR.fete.th[t.k]);
+      ORR.ast.push({k:t.k,arch:i*5+(Math.floor(g0)%5),graine:g0,roulis:((g0*7.3)%1-.5)*.9,hov:0,fete:fe});
+      var p=el("button","orr-pl mag"+(cb&&part>=.8?" faite":"")+(fe?" fete":""));p.type="button";p.setAttribute("data-curseur",tx("zpar.chapitre"));
       p.appendChild(el("span","orr-sphere-w"));p.appendChild(el("span","t",t.n));
       p.appendChild(el("span","s",tq.length?tx("zpar.ch_maitrise",{p:pct(part)}):tx("zpar.ch_sans_qcm")));
       if(tq.length){var pc=el("span","orr-pl-p",pct(part));pc.setAttribute("aria-hidden","true");p.appendChild(pc);}
@@ -218,6 +222,7 @@ function renderHub(){
       box.appendChild(p);
     });
     if(MAT.k!==cur0)activate(cur0);
+    if(ORR.fete&&ORR.fete.k===sel){ORR.fete=null;ORR.feteT=(window.performance?performance.now():0)+700;ORR.rejouer=true;}  /* une seule fois */
   }
   if(xs&&xs.n){
     var c=xs.btn(true);c.className="orr-cta-b mag";c.setAttribute("data-curseur",tx("zpar.commencer"));
@@ -350,7 +355,9 @@ function orrLancer(){
       aglTaille(G,W,H,dpr);aglDebut(G);
       var ord=[],ex=sx*0,ey=sy*0;
       for(i=0;i<n;i++)ord.push(i);ord.sort(function(a,b){return P[a].s-P[b].s;});
-      function dessinePl(i){var P1=P[i];aglPlanete(G,{x:P1.x+(mxs[i]||0),y:P1.y+(mys[i]||0),r:Rp*P1.ech,arch:P1.m.arch,graine:P1.m.graine,rot:P1.rot,roulis:P1.m.roulis,k:k,L:P1.L,lum:E.lum,t:t,alpha:1});}
+      /* v20 : un chapitre travaillé s'éclaire quelques secondes au retour d'une séance */
+      var feteG=(!fixe&&ORR.feteT)?Math.max(0,Math.min(1,1-(ts-ORR.feteT)/4500)):0;
+      function dessinePl(i){var P1=P[i],lu=E.lum,g=P1.m.fete?feteG:0;if(g>0){var f=1+g*(.9+.5*Math.sin(ts/160));lu=[lu[0]*f,lu[1]*f,lu[2]*f];}aglPlanete(G,{x:P1.x+(mxs[i]||0),y:P1.y+(mys[i]||0),r:Rp*P1.ech*(1+.12*g),arch:P1.m.arch,graine:P1.m.graine,rot:P1.rot,roulis:P1.m.roulis,k:k,L:P1.L,lum:lu,t:t,alpha:1});}
       for(j=0;j<n;j++){if(P[ord[j]].s<0)dessinePl(ord[j]);}
       var Rc=Rs*(.35+.65*arr),fade=Math.min(2.8,Math.min(cx+sx,W-cx-sx,cy+sy,H-cy-sy)/Math.max(1,Rc));
       aglCouronne(G,{x:cx+sx,y:cy+sy,r:Rc,etoile:ORR.etoile||0,t:t,graine:ORR.etoile||0,fondu:Math.max(1.4,fade),alpha:Math.min(1,arr*1.2)});
@@ -379,7 +386,7 @@ function hubSeance(k){
   if(ex!==null&&ex>=td)stt=ex===td?tx("zpar.stt_auj",{nom:nx?nx.nom:tx("zpar.examen")}):ex===td+1?tx("zpar.stt_dem",{nom:nx?nx.nom:tx("zpar.examen")}):tnx("zpar.stt_dans",ex-td,{nom:nx?nx.nom:tx("zpar.examen")});
   var exj=(ex!==null&&ex>=td)?ex:null;
   if(SESS&&SESS.srs&&SESS.ans.length<SESS.ids.length){
-    var left=SESS.ids.length-SESS.ans.length,s0=tx("zpar.reprendre_seance",{n:SESS.ans.length+1,m:SESS.ids.length});
+    var left=SESS.ids.length-SESS.ans.length,s0=tx("zpar.reprendre_seance",{n:serieCompte(SESS.ids,SESS.ans.length).k,m:serieCompte(SESS.ids,0).n});
     return {k:k,n:left,ex:exj,mins:Math.max(1,Math.round(left*secPerQ()/60)),btn:function(pri){return bigBtn(M.titre,s0,pri,function(){activate(k);BACK="hub";resumeSess();},false,stt);}};
   }
   var p=srsPlan(),nd=p.due.length,nn=p.fresh.length,n=Math.min(DAILY_MAX,nd+nn),mins=Math.max(1,Math.round(n*secPerQ()/60));

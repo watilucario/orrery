@@ -50,6 +50,8 @@
  "prof.dans_la_seance_du": "Dans la séance du jour, une question réussie en étant sûr revient sans les choix : tu réponds de mémoire, puis tu compares à la réponse attendue. Retrouver une réponse ancre mieux que la reconnaître parmi quatre.",
  "prof.choix_des_qcm": "Choix des QCM",
  "prof.caches_d_abord_la": "Cachés d'abord : la question s'affiche seule, tu cherches la réponse de tête, puis « Voir les choix ». Comme à l'examen, sans te laisser guider par les propositions. Tu peux aussi l'activer pour une seule série, en haut du quiz.",
+ "prof.vibrations": "Vibrations",
+ "prof.vibrations_s": "Sur téléphone, une vibration légère quand tu réponds : nette si tu étais sûr et juste, double si c'est raté.",
  "prof.version": "Version",
  "prof.aide": "Aide",
  "prof.revoir_la_visite_guidee": "Revoir la visite guidée",

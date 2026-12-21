@@ -273,6 +273,8 @@
  "ags.ajouter_exam": "Add to my exams",
  "ags.dans_exams": "In your exams.",
  "rgl.auto": "Automatic",
+ "rgl.vib_oui": "On",
+ "rgl.vib_non": "Off",
  "rgl.clair": "Light",
  "rgl.sombre": "Dark",
  "rgl.sans_prenom": "No first name",

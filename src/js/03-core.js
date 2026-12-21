@@ -33,6 +33,9 @@ function etatVide(titre,texte,lib,fn,id){
   if(lib){var b=el("button","sbtn",lib);b.type="button";if(id)b.id=id;b.addEventListener("click",fn);c.appendChild(b);}
   return c;
 }
+/* v20 : une vibration légère sur téléphone (là où le navigateur le permet, et si le réglage est laissé allumé) */
+var KVIB="qfcc2.vibrer";
+function vibrer(motif){try{if(load(KVIB,1)&&navigator.vibrate&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches)navigator.vibrate(motif);}catch(e){}}
 function mmss(t){var m=Math.floor(t/60),s=t%60;return (m<10?"0":"")+m+":"+(s<10?"0":"")+s;}
 
 /* ---------- Mémoire du navigateur ; erreurs, marques, exercices, série et simulation suivent aussi le compte (07b) ---------- */
@@ -94,7 +97,7 @@ function renderHome(){
   var rs=$("resume"),kp=$("keep"),p=pool();
   [rs,kp].forEach(function(z){if(z)clear(z);});
   if(rs&&blocOn("qcm")&&SESS&&SESS.ans.length<SESS.ids.length){
-    rs.appendChild(bigBtn(tx("core.reprendre",{label:SESS.label}),tx("core.reprendre_sub",{i:SESS.ans.length+1,n:SESS.ids.length,right:SESS.right,done:SESS.done}),true,function(){BACK="home";resumeSess();}));
+    rs.appendChild(bigBtn(tx("core.reprendre",{label:SESS.label}),tx("core.reprendre_sub",{i:serieCompte(SESS.ids,SESS.ans.length).k,n:serieCompte(SESS.ids,0).n,right:SESS.right,done:SESS.done}),true,function(){BACK="home";resumeSess();}));
   }
   if(rs&&blocOn("exercices")&&LASTEX&&EXBY[LASTEX]&&EX[LASTEX]&&!EX[LASTEX].done&&exAnswered(EXBY[LASTEX],EX[LASTEX])>0){
     rs.appendChild(bigBtn(tx("core.reprendre_ex",{titre:EXBY[LASTEX].t}),tx("core.reprendre_ex_sub",{a:exAnswered(EXBY[LASTEX],EX[LASTEX]),n:EXBY[LASTEX].subs.length,chrono:mmss(EX[LASTEX].t)}),!SESS,function(){openEx(LASTEX);}));
@@ -161,7 +164,7 @@ function renderEtat(){
     else ph.textContent=tx("core.pas_commence");
     bloc.appendChild(ph);
   }
-  bloc.appendChild(el("p","src",nb(vus.length?tx("core.vu_sur",{vus:vus.length,all:all.length,pct:pct(srsRecallAvg(vus))}):tnx("core.dans_matiere",all.length))));
+  bloc.appendChild(el("p","src",nb(vus.length?matResume(MAT.k):tnx("core.dans_matiere",all.length))));
   if(P){
     var de=pool().filter(function(it){return P.th[it.th];}).map(function(it){return it.id;}),dv=de.filter(function(id){return !!SRS.items[id];});
     var pe=el("p","src etat-perim",nb(tx("core.perim_etat",{nom:P.x.nom,themes:tnx("core.n_themes",P.n),de:P.de,vu:dv.length,tot:de.length,pct:pct(srsRecallAvg(de))})));
@@ -178,8 +181,16 @@ function renderConseil(){
   /* Programme choisi (v10) : les erreurs et la simulation qui comptent sont celles de ses thèmes */
   var MS=P?MISS.filter(function(id){return BYID[id]&&P.th[BYID[id].th];}):MISS;
   var simTard=blocOn("simulation")&&perimDans(P,(EXBY[SIM_CAS]||{}).th)&&ex!==null&&ex>=td&&ex-td<=7&&!SIMH.some(function(h){return dayOf(h.at)>=td-7;})&&!(SIM&&!SIM.sub);
+  /* v20 : le conseil suit ce que tu viens de faire. Des erreurs (2 ou plus) sur un thème dont tu n'as pas lu la fiche :
+     relire cette fiche passe avant tout, puis refaire les erreurs. */
+  var errTh={},thR=null;
+  MS.forEach(function(id){var t=BYID[id]&&BYID[id].th;if(t)errTh[t]=(errTh[t]||0)+1;});
+  Object.keys(errTh).forEach(function(t){if(errTh[t]>=2&&coursDe(t)&&!COURS_LU.hasOwnProperty(t)&&(!thR||errTh[t]>errTh[thR]))thR=t;});
+  if(thR){
+    c=[tx("core.cons_relis",{theme:themeName(thR)}),tnx("core.cons_relis_sub",errTh[thR],{min:coursMin(coursDe(thR))}),function(){openFiche(thR,"home");}];
+  }
   /* Cours (v7.2) : tant qu'aucune fiche n'est ouverte, on commence par là */
-  if(Lc.length&&!Lc.some(function(t){return COURS_LU.hasOwnProperty(t.k);})){
+  else if(Lc.length&&!Lc.some(function(t){return COURS_LU.hasOwnProperty(t.k);})){
     c=[tx("core.cons_cours"),tx("core.cons_cours_sub",{fiches:tnx("core.n_fiches",Lc.length)}),openCours];
   }else if(blocOn("qcm")&&MS.length>=3){
     m=Math.max(1,Math.round(MS.length*secPerQ()/60));
@@ -264,6 +275,15 @@ function updateMark(){
   b.textContent=on?tx("core.marquee"):tx("core.marquer");
   b.setAttribute("aria-pressed",on?"true":"false");
 }
+/* Une série dont la ligne d'arrivée ne recule pas (v20). Une question ratée revient plus loin (REPRISE_ECART), mais en
+   « rattrapage » : elle ne compte pas dans « k / n ». n = les questions différentes de la série ; k = celles déjà
+   ouvertes jusqu'à la position i ; rep = la question en i est une reprise. Marche aussi sur une série reprise (ids). */
+function serieCompte(ids,i){
+  var vus={},k=0,n=0,j,rep=false;
+  for(j=0;j<ids.length;j++){var id=ids[j];if(!vus[id]){vus[id]=1;n++;if(j<=i)k++;}else if(j===i)rep=true;}
+  return {k:k,n:n,rep:rep};
+}
+function serieIds(){return S.list.map(function(x){return x.id;});}
 function renderQ(){
   var it=S.list[S.i],n,perm=[];
   for(n=0;n<it.o.length;n++)perm.push(n);
@@ -272,8 +292,9 @@ function renderQ(){
   resetAsk();
   parkConf();
   $("score").textContent=S.right+" / "+S.done;$("score").hidden=!S.done;
-  $("pbar").style.width=Math.round(S.i/S.list.length*100)+"%";
-  var meta=S.label+" · "+(S.i+1)+" / "+S.list.length+(S.label===themeName(it.th)||S.label.indexOf(themeName(it.th)+" · ")===0?"":" · "+themeName(it.th));
+  var sc=serieCompte(serieIds(),S.i);
+  $("pbar").style.width=Math.round((sc.k-(sc.rep?0:1))/sc.n*100)+"%";
+  var meta=S.label+" · "+(sc.rep?tx("core.rattrapage"):sc.k+" / "+sc.n)+(S.label===themeName(it.th)||S.label.indexOf(themeName(it.th)+" · ")===0?"":" · "+themeName(it.th));
   if(blocOn("maitrise")){if(it.n&&S.label.indexOf(" · "+maiNom(it.n))<0)meta+=" · "+maiNom(it.n);if(it.r&&maiRegard(it.r)&&S.label!==maiRegard(it.r).nom)meta+=" · "+maiRegard(it.r).nom;}
   $("qmeta").textContent=meta;
   updateMark();
@@ -325,6 +346,7 @@ function choose(orig,conf,spec){
   if(spec)rep.txt=spec.txt;
   if(S.rl){rep.rl=1;rep.txt=S.rl.txt;}  /* rappel libre (03b) : la réponse tapée, jugée par l'élève */
   S.ans.push(rep);
+  vibrer(ok&&conf==="sure"?[18]:!ok?[8,60,8]:[10]);  /* v20 : une sensation, discrète (12e : réglage) */
   cptNoter(it.id,ok,conf,!!S.rl);  /* v16 (03h) : avant setMiss et srsReview, pour reconstruire l'avant v16 */
   setMiss(it.id,!ok);
   var mem=srsReview(it.id,ok,conf),note=[];
@@ -349,7 +371,7 @@ function choose(orig,conf,spec){
   showNext(true);
   showAsk(aiOn());
   tipsFb();
-  $("pbar").style.width=Math.round((S.i+1)/S.list.length*100)+"%";
+  var sc2=serieCompte(serieIds(),S.i);$("pbar").style.width=Math.round(sc2.k/sc2.n*100)+"%";
   try{fb.scrollIntoView({block:"nearest"});}catch(e){}
 }
 function nextQ(){
@@ -381,6 +403,8 @@ function finish(){
     var pl=srsPlan(),left=pl.due.length+pl.fresh.length;
     var nx=srsNextDue();
     rn.textContent=left?tnx("core.reste",left):tx("core.seance_finie")+(nx?tnx("core.prochaine_rev_n",nx.n,{quand:inDays(nx.day)}):"")+tx("core.ecart");
+    /* v20 : l'effort se voit dans le ciel. Les chapitres travaillés brillent à ton retour sur Aujourd'hui (13-parcours). */
+    try{var fth={},nf=0;S.ans.forEach(function(a){if(a.th&&!fth[a.th]){fth[a.th]=1;nf++;}});if(nf){ORR.fete={k:MAT.k,th:fth};rn.textContent+=" "+tnx("core.fete",nf);}}catch(e){}
     rn.hidden=false;
   }
   var tb=$("r-themes");clear(tb);

@@ -76,6 +76,13 @@ function renderRegl(){
     b.addEventListener("click",function(){choixEnregistrer(x[0]);renderRegl();});
     ch.appendChild(b);
   });
+  var vb=$("regl-vib"),vv=load(KVIB,1)?"oui":"non";clear(vb);  /* v20 : vibrations (03-core) */
+  [["oui",t("rgl.vib_oui")],["non",t("rgl.vib_non")]].forEach(function(x){
+    var b=el("button","chip"+(vv===x[0]?" sel":""),x[1]);b.type="button";b.id="regl-vib-"+x[0];
+    b.setAttribute("aria-pressed",vv===x[0]?"true":"false");
+    b.addEventListener("click",function(){save(KVIB,x[0]==="oui"?1:0);if(x[0]==="oui")vibrer([18]);renderRegl();});
+    vb.appendChild(b);
+  });
   var d=$("regl-donnees");clear(d);
   d.appendChild(el("p","plab",t("rgl.tes_donnees")));
   if(IPH.ok){  /* app iPhone (12k) : pas de compte Claude, pas d'aide de Claude */
