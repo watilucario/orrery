@@ -78,7 +78,7 @@ function markedQ(){return MARK.filter(function(id){return !!BYID[id];}).map(func
 function markedEx(){return EXO.filter(function(e){return isMarked("ex:"+e.id);});}
 function saveSess(){
   if(!S)return;
-  SESS={label:S.label,ids:S.list.map(function(x){return x.id;}),right:S.right,done:S.done,ans:S.ans,srs:!!S.srs};
+  SESS={label:S.label,ids:S.list.map(function(x){return x.id;}),right:S.right,done:S.done,ans:S.ans,srs:!!S.srs,reins:S.reins||{}};
   if(S.exige)SESS.exige=1;  /* v16 : série du carnet d'erreurs (confiance demandée, 03h) */
   save(KSESS,SESS);
 }
@@ -199,7 +199,9 @@ function renderConseil(){
   /* v20 : le conseil suit ce que tu viens de faire. Des erreurs (2 ou plus) sur un thème dont tu n'as pas lu la fiche :
      relire cette fiche passe avant tout, puis refaire les erreurs. */
   var errTh={},thR=null;
-  MS.forEach(function(id){var t=BYID[id]&&BYID[id].th;if(t)errTh[t]=(errTh[t]||0)+1;});
+  /* Correctif (21 déc.) : compté sur le carnet d'erreurs (12o), pas sur MISS. Réussir le rattrapage vide MISS : le conseil
+     ne serait presque jamais apparu après une séance du jour. Le carnet garde une question tant qu'elle n'est pas maîtrisée. */
+  try{carnetMat(MAT.k).forEach(function(x){var t=x.it&&x.it.th;if(!x.ok&&t&&perimDans(P,t))errTh[t]=(errTh[t]||0)+1;});}catch(e){}
   Object.keys(errTh).forEach(function(t){if(errTh[t]>=2&&coursDe(t)&&!COURS_LU.hasOwnProperty(t)&&(!thR||errTh[t]>errTh[thR]))thR=t;});
   if(thR){
     c=[tx("core.cons_relis",{theme:themeName(thR)}),tnx("core.cons_relis_sub",errTh[thR],{min:coursMin(coursDe(thR))}),function(){openFiche(thR,"home");}];
@@ -276,7 +278,7 @@ function resumeSess(){
   var list=[],n;
   for(n=0;n<SESS.ids.length;n++){if(BYID[SESS.ids[n]])list.push(BYID[SESS.ids[n]]);}
   if(!list.length||SESS.ans.length>=list.length){clearSess();renderHome();return;}
-  S={list:list,label:SESS.label,i:SESS.ans.length,right:SESS.right,done:SESS.done,ans:SESS.ans.slice(),locked:false,perm:null,ai:null,srs:!!SESS.srs,reins:{},sel:null,cache:choixActif()};
+  S={list:list,label:SESS.label,i:SESS.ans.length,right:SESS.right,done:SESS.done,ans:SESS.ans.slice(),locked:false,perm:null,ai:null,srs:!!SESS.srs,reins:(SESS.reins&&typeof SESS.reins==="object")?clone(SESS.reins):{},sel:null,cache:choixActif()};
   if(SESS.exige)S.exige=true;
   show("quiz");renderQ();
 }
@@ -368,8 +370,11 @@ function choose(orig,conf,spec){
   if(!ok&&conf==="sure")note.push(tx("core.erreur_sure"));
   if(S.srs&&srsGrade(ok,conf)===1){
     var rc=S.reins[it.id]||0;
-    if(rc<REPRISE_MAX){S.reins[it.id]=rc+1;S.list.splice(Math.min(S.i+REPRISE_ECART*(rc+1),S.list.length),0,it);  /* v20 : écart croissant (4, 8, 12…) : la retrouver, pas la reconnaître */
-      note.push(tx("core.revient"));}
+    /* v20 : écart croissant (4, 8, 12…) : la retrouver, pas la reconnaître. Correctif (21 déc.) : en fin de série, la
+       place manque ; reposée juste après, elle serait reconnue, pas retrouvée. Il faut au moins REPRISE_MIN questions
+       entre les deux, sinon elle attend la prochaine séance, à la date que FSRS lui donne. */
+    var pos=Math.min(S.i+REPRISE_ECART*(rc+1),S.list.length);
+    if(rc<REPRISE_MAX&&pos-S.i-1>=REPRISE_MIN){S.reins[it.id]=rc+1;S.list.splice(pos,0,it);note.push(tx("core.revient"));}
   }
   if(mem)note.push(tx("core.prochaine_rev",{quand:inDays(mem.due)}));
   saveSess();
@@ -415,7 +420,10 @@ function finish(){
     for(m2=0;m2<S.ans.length;m2++){var a2=S.ans[m2];if(seenIds.indexOf(a2.id)<0){seenIds.push(a2.id);firstOk[a2.id]=a2.ok;}}
     var fo=seenIds.filter(function(id){return firstOk[id];}).length;
     $("r-score").textContent=fo+" / "+seenIds.length;
-    $("r-verdict").textContent=tx("core.premier_coup",{fo:fo,n:seenIds.length});
+    /* Correctif (21 déc.) : « reprises jusqu'à la bonne réponse » seulement si c'est vrai ; sinon, combien restent ratées */
+    var dernier={};S.ans.forEach(function(a){dernier[a.id]=a.ok;});
+    var nr=seenIds.filter(function(id){return !dernier[id];}).length;
+    $("r-verdict").textContent=nr?tx("core.premier_coup_n",{fo:fo,n:seenIds.length})+" "+tnx("core.restent",nr):tx("core.premier_coup",{fo:fo,n:seenIds.length});
     var pl=srsPlan(),left=pl.due.length+pl.fresh.length;
     var nx=srsNextDue();
     rn.textContent=left?tnx("core.reste",left):tx("core.seance_finie")+(nx?tnx("core.prochaine_rev_n",nx.n,{quand:inDays(nx.day)}):"")+tx("core.ecart");
@@ -435,7 +443,7 @@ function finish(){
     row.appendChild(rl);row.appendChild(bar);tb.appendChild(row);
   });
   var mw=$("r-missed");clear(mw);
-  var missed=S.ans.filter(function(a){return !a.ok;});
+  var vuM={},missed=S.ans.filter(function(a){if(a.ok||vuM[a.id])return false;vuM[a.id]=1;return true;});  /* une fois par question (21 déc.) */
   $("r-missed-wrap").hidden=(missed.length===0);$("r-missed-wrap").open=false;
   $("r-missed-t").textContent=tnx("core.a_revoir",missed.length);
   missed.forEach(function(a){

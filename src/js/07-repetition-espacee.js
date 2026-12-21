@@ -32,8 +32,9 @@ function inDays(n){var td=today();return n<=td?t("srs.aujourdhui"):n===td+1?t("s
 
 /* ---------- État par matière : local d'abord, synchronisé avec le compte quand c'est possible ---------- */
 /* Réglages du bloc séance du jour (recette) : DAILY_MAX questions au plus, NEW_BASE nouvelles par jour sans date d'examen,
-   une question ratée revient REPRISE_ECART questions plus loin, REPRISE_MAX fois au plus. Chargés par activate(). */
-var SRS,SRS_KEY,SRS_SET={},DAILY_MAX=20,NEW_BASE=10,REPRISE_ECART=4,REPRISE_MAX=3;
+   une question ratée revient REPRISE_ECART questions plus loin, REPRISE_MAX fois au plus, jamais à moins de REPRISE_MIN
+   questions d'écart (03-core). Chargés par activate(). */
+var SRS,SRS_KEY,SRS_SET={},DAILY_MAX=20,NEW_BASE=10,REPRISE_ECART=4,REPRISE_MAX=3,REPRISE_MIN=2;
 function srsEmpty(){return {v:1,items:{},days:{},exam:null,examAt:0,newd:{day:0,n:0}};}
 function srsLoad(){
   SRS_KEY=MAT.pre+"srs";SRS_SET={};
