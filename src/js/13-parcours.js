@@ -175,17 +175,7 @@ function renderHub(){
     sk=Math.max(sk,streak());
   });
   if(MAT.k!==cur)activate(cur);
-  /* v20 : un seul chiffre de mémoire, celui de la matière au centre (le même que Réviser, Progrès et la page de la matière) */
-  if(pr.indexOf(cur)>=0){
-    var D=evDonnees(cur),ids=D.M.Q.filter(function(q){return !q.cas;});
-    mem=evRappel(D,td);tot=ids.length;vues=ids.filter(function(q){return !!D.items[q.id];}).length;
-  }
   $("hub-date").textContent=fmtDay(td);
-  hubStats(pr.length?[
-    [sk?String(sk):"0",tnx("zpar.stat_serie",sk)],
-    [pct(mem),tx("zpar.stat_retenu")],
-    [vues+" / "+tot,tx("zpar.stat_vues")]
-  ]:[]);
   /* v26 : le planétaire d'UNE matière. Hiérarchie : l'univers est une galaxie, la matière une étoile, le chapitre une planète.
      Le soleil est donc la matière choisie dans la rangée de puces (elle mène à sa page), ses planètes sont ses chapitres (elles mènent
      au chapitre, avec leur avancement) ; le bouton d'action en bas lance la séance du jour de CETTE matière. */
@@ -194,6 +184,18 @@ function renderHub(){
   items.forEach(function(x){mins+=x.mins;reste+=x.n;});
   var vi=Math.max(0,UNIVERS.indexOf(U));AST.sem=vi;
   var sel=hubChoisie(items),xs=null;items.forEach(function(x){if(x.k===sel)xs=x;});
+  /* v20 : un seul chiffre de mémoire, celui de la matière au centre (le même que Réviser, Progrès et la page de la matière).
+     Correctif (21 déc.) : la matière au centre est celle de la puce choisie (sel), pas la matière ouverte en dernier (MAT). */
+  var km=sel&&pr.indexOf(sel)>=0?sel:(pr.indexOf(cur)>=0?cur:null);
+  if(km){
+    var D=evDonnees(km),ids=D.M.Q.filter(function(q){return !q.cas;});
+    mem=evRappel(D,td);tot=ids.length;vues=ids.filter(function(q){return !!D.items[q.id];}).length;
+  }
+  hubStats(pr.length?[
+    [sk?String(sk):"0",tnx("zpar.stat_serie",sk)],
+    [pct(mem),tx("zpar.stat_retenu")],
+    [vues+" / "+tot,tx("zpar.stat_vues")]
+  ]:[]);
   if(!pr.length){$("hub-sous").textContent=nb(U.vide||tx("zpar.sous_vide"));}
   else if(xs&&xs.n){$("hub-sous").textContent=nb(tnx("zpar.sous_attend",xs.n,{mat:MATS[xs.k].titre,min:xs.mins}));}
   else if(premier){$("hub-sous").textContent=nb(tnx("zpar.sous_ailleurs",reste,{mat:MATS[sel].titre}));}

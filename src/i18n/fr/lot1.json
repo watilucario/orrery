@@ -1,5 +1,5 @@
 {
- "core.a_revoir.one": "Les {n} question à revoir, avec leur correction",
+ "core.a_revoir.one": "La question à revoir, avec sa correction",
  "core.a_revoir.other": "Les {n} questions à revoir, avec leur correction",
  "core.au_exam": "Au {nom}",
  "core.aujourdhui": "aujourd'hui",
@@ -77,6 +77,9 @@
  "core.pas_lu": "pas encore lu",
  "core.perim_etat": "{nom} ({themes} sur {de}) : vu {vu} / {tot} questions · tu en retiens {pct}",
  "core.point_faible": "Ton point faible : « {nom} » ({pct}).",
+ "core.premier_coup_n": "Réussies du premier coup : {fo} sur {n}.",
+ "core.restent.one": "{n} reste à revoir.",
+ "core.restent.other": "{n} restent à revoir.",
  "core.premier_coup": "Réussies du premier coup : {fo} sur {n}. Les autres ont été reprises jusqu'à la bonne réponse.",
  "core.premieres_questions": "La séance du jour te fait découvrir les premières questions.",
  "core.prochaine_rev": "Prochaine révision {quand}.",

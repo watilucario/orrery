@@ -50,6 +50,11 @@ Améliorations de décembre 2026 :
 - Le premier écran ne promet la synchronisation que si le compte Claude est joignable.
 - Un son discret et une vibration légère à la réponse, réglables dans Profil › Sons et vibrations.
 
+Testé dans un navigateur sans écran (Playwright) le 21 déc. 2026, puis corrigé : chiffre de l'accueil qui suivait la
+mauvaise matière, conseil « Relis la fiche » fondé sur le carnet d'erreurs, pas de rattrapage collé à la question ratée
+(au moins `REPRISE_MIN` questions d'écart), compteur de rattrapage gardé quand une séance est reprise, bilan qui ne dit
+plus « reprises jusqu'à la bonne réponse » quand une question reste ratée.
+
 Piste abandonnée : la fiche à un toucher. Toucher une planète ouvre déjà le chapitre, avec « Lire le cours » en premier.
 
 ## À venir

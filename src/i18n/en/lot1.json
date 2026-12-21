@@ -1,5 +1,5 @@
 {
- "core.a_revoir.one": "{n} question to review, with its correction",
+ "core.a_revoir.one": "The question to review, with its correction",
  "core.a_revoir.other": "{n} questions to review, with their corrections",
  "core.au_exam": "On the {nom}",
  "core.aujourdhui": "today",
@@ -77,6 +77,9 @@
  "core.pas_lu": "not read yet",
  "core.perim_etat": "{nom} ({themes} out of {de}): seen {vu} / {tot} questions · you remember {pct}",
  "core.point_faible": "Your weak spot: “{nom}” ({pct}).",
+ "core.premier_coup_n": "Got right first time: {fo} out of {n}.",
+ "core.restent.one": "{n} still to review.",
+ "core.restent.other": "{n} still to review.",
  "core.premier_coup": "Got right first time: {fo} out of {n}. The others were repeated until you got them right.",
  "core.premieres_questions": "Today’s session introduces you to the first questions.",
  "core.prochaine_rev": "Next review {quand}.",
