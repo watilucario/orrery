@@ -233,7 +233,7 @@
  "mai.bit_qcm.other": "Quiz: {n} / {tot} mastered ({p}, {need} needed){suite}",
  "mai.cas_sous": "Guided case · {q}",
  "mai.chap_au": " · for the {nom}",
- "mai.chap_etat": "Mastered {nm} / {n} · success rate {r} · you retain {p} · seen {vus} / {n}",
+"mai.chap_etat": "You retain {p} of the chapter · {vus} / {n} questions seen · {nm} mastered",
  "mai.chap_eyebrow": "Chapter {k} of {n}",
  "mai.chap_neuf": "{q} · not started yet",
  "mai.cons_sous": "Build · {q}",

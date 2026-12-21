@@ -50,6 +50,8 @@
  "prof.dans_la_seance_du": "In today's session, a question you got right while sure comes back without the choices: you answer from memory, then compare with the expected answer. Recalling an answer anchors it better than recognising it among four.",
  "prof.choix_des_qcm": "Quiz choices",
  "prof.caches_d_abord_la": "Hidden first: the question appears alone, you look for the answer in your head, then tap “Show the choices”. Like in the exam, without being steered by the options. You can also turn it on for a single run, at the top of the quiz.",
+ "prof.vibrations": "Sounds and vibrations",
+ "prof.vibrations_s": "A short note and, on a phone, a light vibration when you answer: bright when you were sure and right, low when you missed.",
  "prof.version": "Version",
  "prof.aide": "Help",
  "prof.revoir_la_visite_guidee": "Take the guided tour again",

@@ -33,6 +33,24 @@ function etatVide(titre,texte,lib,fn,id){
   if(lib){var b=el("button","sbtn",lib);b.type="button";if(id)b.id=id;b.addEventListener("click",fn);c.appendChild(b);}
   return c;
 }
+/* v20 : une vibration légère sur téléphone (là où le navigateur le permet, et si le réglage est laissé allumé) */
+var KVIB="qfcc2.vibrer";
+/* v20 : un son discret, synthétisé (aucun fichier) : deux notes montantes quand c'est juste et sûr, une note grave si c'est raté.
+   Même réglage que les vibrations. */
+var SON=null;
+function sonner(ok,sur){
+  try{
+    if(!load(KVIB,1))return;var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    if(!SON)SON=new AC();if(SON.state==="suspended")SON.resume();
+    var t0=SON.currentTime,notes=ok?(sur?[660,990]:[660]):[220];
+    notes.forEach(function(f,i){
+      var o=SON.createOscillator(),g=SON.createGain(),t=t0+i*.09;
+      o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(ok?.06:.05,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+(ok?.22:.3));
+      o.connect(g);g.connect(SON.destination);o.start(t);o.stop(t+.35);
+    });
+  }catch(e){}
+}
+function vibrer(motif){try{if(load(KVIB,1)&&navigator.vibrate&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches)navigator.vibrate(motif);}catch(e){}}
 function mmss(t){var m=Math.floor(t/60),s=t%60;return (m<10?"0":"")+m+":"+(s<10?"0":"")+s;}
 
 /* ---------- Mémoire du navigateur ; erreurs, marques, exercices, série et simulation suivent aussi le compte (07b) ---------- */
@@ -60,7 +78,7 @@ function markedQ(){return MARK.filter(function(id){return !!BYID[id];}).map(func
 function markedEx(){return EXO.filter(function(e){return isMarked("ex:"+e.id);});}
 function saveSess(){
   if(!S)return;
-  SESS={label:S.label,ids:S.list.map(function(x){return x.id;}),right:S.right,done:S.done,ans:S.ans,srs:!!S.srs};
+  SESS={label:S.label,ids:S.list.map(function(x){return x.id;}),right:S.right,done:S.done,ans:S.ans,srs:!!S.srs,reins:S.reins||{}};
   if(S.exige)SESS.exige=1;  /* v16 : série du carnet d'erreurs (confiance demandée, 03h) */
   save(KSESS,SESS);
 }
@@ -94,7 +112,7 @@ function renderHome(){
   var rs=$("resume"),kp=$("keep"),p=pool();
   [rs,kp].forEach(function(z){if(z)clear(z);});
   if(rs&&blocOn("qcm")&&SESS&&SESS.ans.length<SESS.ids.length){
-    rs.appendChild(bigBtn(tx("core.reprendre",{label:SESS.label}),tx("core.reprendre_sub",{i:SESS.ans.length+1,n:SESS.ids.length,right:SESS.right,done:SESS.done}),true,function(){BACK="home";resumeSess();}));
+    rs.appendChild(bigBtn(tx("core.reprendre",{label:SESS.label}),tx("core.reprendre_sub",{i:serieCompte(SESS.ids,SESS.ans.length).k,n:serieCompte(SESS.ids,0).n,right:SESS.right,done:SESS.done}),true,function(){BACK="home";resumeSess();}));
   }
   if(rs&&blocOn("exercices")&&LASTEX&&EXBY[LASTEX]&&EX[LASTEX]&&!EX[LASTEX].done&&exAnswered(EXBY[LASTEX],EX[LASTEX])>0){
     rs.appendChild(bigBtn(tx("core.reprendre_ex",{titre:EXBY[LASTEX].t}),tx("core.reprendre_ex_sub",{a:exAnswered(EXBY[LASTEX],EX[LASTEX]),n:EXBY[LASTEX].subs.length,chrono:mmss(EX[LASTEX].t)}),!SESS,function(){openEx(LASTEX);}));
@@ -161,7 +179,7 @@ function renderEtat(){
     else ph.textContent=tx("core.pas_commence");
     bloc.appendChild(ph);
   }
-  bloc.appendChild(el("p","src",nb(vus.length?tx("core.vu_sur",{vus:vus.length,all:all.length,pct:pct(srsRecallAvg(vus))}):tnx("core.dans_matiere",all.length))));
+  bloc.appendChild(el("p","src",nb(vus.length?matResume(MAT.k):tnx("core.dans_matiere",all.length))));
   if(P){
     var de=pool().filter(function(it){return P.th[it.th];}).map(function(it){return it.id;}),dv=de.filter(function(id){return !!SRS.items[id];});
     var pe=el("p","src etat-perim",nb(tx("core.perim_etat",{nom:P.x.nom,themes:tnx("core.n_themes",P.n),de:P.de,vu:dv.length,tot:de.length,pct:pct(srsRecallAvg(de))})));
@@ -178,8 +196,18 @@ function renderConseil(){
   /* Programme choisi (v10) : les erreurs et la simulation qui comptent sont celles de ses thèmes */
   var MS=P?MISS.filter(function(id){return BYID[id]&&P.th[BYID[id].th];}):MISS;
   var simTard=blocOn("simulation")&&perimDans(P,(EXBY[SIM_CAS]||{}).th)&&ex!==null&&ex>=td&&ex-td<=7&&!SIMH.some(function(h){return dayOf(h.at)>=td-7;})&&!(SIM&&!SIM.sub);
+  /* v20 : le conseil suit ce que tu viens de faire. Des erreurs (2 ou plus) sur un thème dont tu n'as pas lu la fiche :
+     relire cette fiche passe avant tout, puis refaire les erreurs. */
+  var errTh={},thR=null;
+  /* Correctif (21 déc.) : compté sur le carnet d'erreurs (12o), pas sur MISS. Réussir le rattrapage vide MISS : le conseil
+     ne serait presque jamais apparu après une séance du jour. Le carnet garde une question tant qu'elle n'est pas maîtrisée. */
+  try{carnetMat(MAT.k).forEach(function(x){var t=x.it&&x.it.th;if(!x.ok&&t&&perimDans(P,t))errTh[t]=(errTh[t]||0)+1;});}catch(e){}
+  Object.keys(errTh).forEach(function(t){if(errTh[t]>=2&&coursDe(t)&&!COURS_LU.hasOwnProperty(t)&&(!thR||errTh[t]>errTh[thR]))thR=t;});
+  if(thR){
+    c=[tx("core.cons_relis",{theme:themeName(thR)}),tnx("core.cons_relis_sub",errTh[thR],{min:coursMin(coursDe(thR))}),function(){openFiche(thR,"home");}];
+  }
   /* Cours (v7.2) : tant qu'aucune fiche n'est ouverte, on commence par là */
-  if(Lc.length&&!Lc.some(function(t){return COURS_LU.hasOwnProperty(t.k);})){
+  else if(Lc.length&&!Lc.some(function(t){return COURS_LU.hasOwnProperty(t.k);})){
     c=[tx("core.cons_cours"),tx("core.cons_cours_sub",{fiches:tnx("core.n_fiches",Lc.length)}),openCours];
   }else if(blocOn("qcm")&&MS.length>=3){
     m=Math.max(1,Math.round(MS.length*secPerQ()/60));
@@ -250,7 +278,7 @@ function resumeSess(){
   var list=[],n;
   for(n=0;n<SESS.ids.length;n++){if(BYID[SESS.ids[n]])list.push(BYID[SESS.ids[n]]);}
   if(!list.length||SESS.ans.length>=list.length){clearSess();renderHome();return;}
-  S={list:list,label:SESS.label,i:SESS.ans.length,right:SESS.right,done:SESS.done,ans:SESS.ans.slice(),locked:false,perm:null,ai:null,srs:!!SESS.srs,reins:{},sel:null,cache:choixActif()};
+  S={list:list,label:SESS.label,i:SESS.ans.length,right:SESS.right,done:SESS.done,ans:SESS.ans.slice(),locked:false,perm:null,ai:null,srs:!!SESS.srs,reins:(SESS.reins&&typeof SESS.reins==="object")?clone(SESS.reins):{},sel:null,cache:choixActif()};
   if(SESS.exige)S.exige=true;
   show("quiz");renderQ();
 }
@@ -264,6 +292,15 @@ function updateMark(){
   b.textContent=on?tx("core.marquee"):tx("core.marquer");
   b.setAttribute("aria-pressed",on?"true":"false");
 }
+/* Une série dont la ligne d'arrivée ne recule pas (v20). Une question ratée revient plus loin (REPRISE_ECART), mais en
+   « rattrapage » : elle ne compte pas dans « k / n ». n = les questions différentes de la série ; k = celles déjà
+   ouvertes jusqu'à la position i ; rep = la question en i est une reprise. Marche aussi sur une série reprise (ids). */
+function serieCompte(ids,i){
+  var vus={},k=0,n=0,j,rep=false;
+  for(j=0;j<ids.length;j++){var id=ids[j];if(!vus[id]){vus[id]=1;n++;if(j<=i)k++;}else if(j===i)rep=true;}
+  return {k:k,n:n,rep:rep};
+}
+function serieIds(){return S.list.map(function(x){return x.id;});}
 function renderQ(){
   var it=S.list[S.i],n,perm=[];
   for(n=0;n<it.o.length;n++)perm.push(n);
@@ -272,8 +309,9 @@ function renderQ(){
   resetAsk();
   parkConf();
   $("score").textContent=S.right+" / "+S.done;$("score").hidden=!S.done;
-  $("pbar").style.width=Math.round(S.i/S.list.length*100)+"%";
-  var meta=S.label+" · "+(S.i+1)+" / "+S.list.length+(S.label===themeName(it.th)||S.label.indexOf(themeName(it.th)+" · ")===0?"":" · "+themeName(it.th));
+  var sc=serieCompte(serieIds(),S.i);
+  $("pbar").style.width=Math.round((sc.k-(sc.rep?0:1))/sc.n*100)+"%";
+  var meta=S.label+" · "+(sc.rep?(sc.k===sc.n?tnx("core.rattrapage_fin",S.list.length-S.i):tx("core.rattrapage")):sc.k+" / "+sc.n)+(S.label===themeName(it.th)||S.label.indexOf(themeName(it.th)+" · ")===0?"":" · "+themeName(it.th));
   if(blocOn("maitrise")){if(it.n&&S.label.indexOf(" · "+maiNom(it.n))<0)meta+=" · "+maiNom(it.n);if(it.r&&maiRegard(it.r)&&S.label!==maiRegard(it.r).nom)meta+=" · "+maiRegard(it.r).nom;}
   $("qmeta").textContent=meta;
   updateMark();
@@ -325,13 +363,18 @@ function choose(orig,conf,spec){
   if(spec)rep.txt=spec.txt;
   if(S.rl){rep.rl=1;rep.txt=S.rl.txt;}  /* rappel libre (03b) : la réponse tapée, jugée par l'élève */
   S.ans.push(rep);
+  vibrer(ok&&conf==="sure"?[18]:!ok?[8,60,8]:[10]);sonner(ok,conf==="sure");  /* v20 : une sensation, discrète (12e : réglage) */
   cptNoter(it.id,ok,conf,!!S.rl);  /* v16 (03h) : avant setMiss et srsReview, pour reconstruire l'avant v16 */
   setMiss(it.id,!ok);
   var mem=srsReview(it.id,ok,conf),note=[];
   if(!ok&&conf==="sure")note.push(tx("core.erreur_sure"));
   if(S.srs&&srsGrade(ok,conf)===1){
     var rc=S.reins[it.id]||0;
-    if(rc<REPRISE_MAX){S.reins[it.id]=rc+1;S.list.splice(Math.min(S.i+REPRISE_ECART,S.list.length),0,it);note.push(tx("core.revient"));}
+    /* v20 : écart croissant (4, 8, 12…) : la retrouver, pas la reconnaître. Correctif (21 déc.) : en fin de série, la
+       place manque ; reposée juste après, elle serait reconnue, pas retrouvée. Il faut au moins REPRISE_MIN questions
+       entre les deux, sinon elle attend la prochaine séance, à la date que FSRS lui donne. */
+    var pos=Math.min(S.i+REPRISE_ECART*(rc+1),S.list.length);
+    if(rc<REPRISE_MAX&&pos-S.i-1>=REPRISE_MIN){S.reins[it.id]=rc+1;S.list.splice(pos,0,it);note.push(tx("core.revient"));}
   }
   if(mem)note.push(tx("core.prochaine_rev",{quand:inDays(mem.due)}));
   saveSess();
@@ -349,7 +392,7 @@ function choose(orig,conf,spec){
   showNext(true);
   showAsk(aiOn());
   tipsFb();
-  $("pbar").style.width=Math.round((S.i+1)/S.list.length*100)+"%";
+  var sc2=serieCompte(serieIds(),S.i);$("pbar").style.width=Math.round(sc2.k/sc2.n*100)+"%";
   try{fb.scrollIntoView({block:"nearest"});}catch(e){}
 }
 function nextQ(){
@@ -377,10 +420,15 @@ function finish(){
     for(m2=0;m2<S.ans.length;m2++){var a2=S.ans[m2];if(seenIds.indexOf(a2.id)<0){seenIds.push(a2.id);firstOk[a2.id]=a2.ok;}}
     var fo=seenIds.filter(function(id){return firstOk[id];}).length;
     $("r-score").textContent=fo+" / "+seenIds.length;
-    $("r-verdict").textContent=tx("core.premier_coup",{fo:fo,n:seenIds.length});
+    /* Correctif (21 déc.) : « reprises jusqu'à la bonne réponse » seulement si c'est vrai ; sinon, combien restent ratées */
+    var dernier={};S.ans.forEach(function(a){dernier[a.id]=a.ok;});
+    var nr=seenIds.filter(function(id){return !dernier[id];}).length;
+    $("r-verdict").textContent=nr?tx("core.premier_coup_n",{fo:fo,n:seenIds.length})+" "+tnx("core.restent",nr):tx("core.premier_coup",{fo:fo,n:seenIds.length});
     var pl=srsPlan(),left=pl.due.length+pl.fresh.length;
     var nx=srsNextDue();
     rn.textContent=left?tnx("core.reste",left):tx("core.seance_finie")+(nx?tnx("core.prochaine_rev_n",nx.n,{quand:inDays(nx.day)}):"")+tx("core.ecart");
+    /* v20 : l'effort se voit dans le ciel. Les chapitres travaillés brillent à ton retour sur Aujourd'hui (13-parcours). */
+    try{var fth={},nf=0;S.ans.forEach(function(a){if(a.th&&!fth[a.th]){fth[a.th]=1;nf++;}});if(nf){ORR.fete={k:MAT.k,th:fth};rn.textContent+=" "+tnx("core.fete",nf);}}catch(e){}
     rn.hidden=false;
   }
   var tb=$("r-themes");clear(tb);
@@ -395,7 +443,7 @@ function finish(){
     row.appendChild(rl);row.appendChild(bar);tb.appendChild(row);
   });
   var mw=$("r-missed");clear(mw);
-  var missed=S.ans.filter(function(a){return !a.ok;});
+  var vuM={},missed=S.ans.filter(function(a){if(a.ok||vuM[a.id])return false;vuM[a.id]=1;return true;});  /* une fois par question (21 déc.) */
   $("r-missed-wrap").hidden=(missed.length===0);$("r-missed-wrap").open=false;
   $("r-missed-t").textContent=tnx("core.a_revoir",missed.length);
   missed.forEach(function(a){

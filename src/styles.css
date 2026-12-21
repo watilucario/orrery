@@ -1778,6 +1778,11 @@ h1{font-family:var(--font-serif);font-weight:400}
 .orr-pl.faite .orr-sphere{filter:saturate(.7) brightness(.88)}
 .orr-pl.premier .orr-sphere-w::before{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px solid var(--accent);animation:premOnde 3s var(--ex) infinite}
 @keyframes premOnde{from{transform:scale(.9);opacity:.85}to{transform:scale(1.5);opacity:0}}
+/* v20 : chapitre travaillé à l'instant, il s'éclaire à ton retour */
+.orr-pl.fete .orr-sphere-w::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--accent);box-shadow:0 0 24px var(--accent);opacity:0;animation:feteOnde 1.5s var(--ex) .7s 3}
+.orr-pl.fete .t{color:var(--accent);transition:color 1.2s}
+@keyframes feteOnde{from{transform:scale(.85);opacity:.95}to{transform:scale(1.8);opacity:0}}
+@media (prefers-reduced-motion: reduce){.orr-pl.fete .orr-sphere-w::after{animation:none;opacity:.6;transform:none}}
 .orr-pl:focus-visible{outline:0}
 .orr-pl:focus-visible .orr-sphere-w{outline:2px solid var(--ink);outline-offset:6px;border-radius:50%}
 @media (hover:hover) and (pointer:fine){

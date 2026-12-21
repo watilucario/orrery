@@ -273,6 +273,8 @@
  "ags.ajouter_exam": "Ajouter à mes examens",
  "ags.dans_exams": "Dans tes examens.",
  "rgl.auto": "Automatique",
+ "rgl.vib_oui": "Activées",
+ "rgl.vib_non": "Coupées",
  "rgl.clair": "Clair",
  "rgl.sombre": "Sombre",
  "rgl.sans_prenom": "Sans prénom",
